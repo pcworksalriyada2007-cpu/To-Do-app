@@ -1,0 +1,71 @@
+flowchart TB
+    %% ===== Part A: Feature Map =====
+    subgraph MAP["Part A: Feature Map"]
+        direction TB
+        APP(("To Do App"))
+
+        PLAN["📅 Planning"]
+        REM["🔔 Reminders"]
+        MOT["🌱 Motivation"]
+        COL["👥 Collaboration"]
+
+        APP --- PLAN
+        APP --- REM
+        APP --- MOT
+        APP --- COL
+
+        P1("Energy Match") -.- P1B>"Right task, right energy"]
+        P2("Time Reality Check") -.- P2B>"Realistic plans"]
+        P3("Tiny First Step") -.- P3B>"Easy to start"]
+        PLAN --- P1
+        PLAN --- P2
+        PLAN --- P3
+
+        R1("Right-Moment Reminders") -.- R1B>"Reminded when you can act"]
+        R2("Growing Nudge") -.- R2B>"Never miss key tasks"]
+        R3("Snooze With a Reason") -.- R3B>"Smarter timing"]
+        REM --- R1
+        REM --- R2
+        REM --- R3
+
+        M1("Task Garden") -.- M1B>"See progress"]
+        M2("Note to Future Me") -.- M2B>"Remember why"]
+        MOT --- M1
+        MOT --- M2
+
+        C1("Task Swap") -.- C1B>"Share the work"]
+        C2("Cheer Buddy") -.- C2B>"Get support"]
+        COL --- C1
+        COL --- C2
+    end
+
+    %% ===== Part B: User Flow =====
+    subgraph FLOW["Part B: How a user uses the app"]
+        direction LR
+        S1([Open the app]) --> S2[Tell your energy level]
+        S2 --> S3[See today's suggested tasks]
+        S3 --> S4[Pick a task: do the tiny first step]
+        S4 --> S5[Get a reminder at the right moment]
+        S5 --> S6{Done?}
+        S6 -- Yes --> S7[Mark done: garden grows, buddy cheers]
+        S7 --> S8([Task complete])
+        S6 -- No --> S9[Snooze with a reason]
+        S9 --> S5
+    end
+
+    MAP ~~~ FLOW
+
+    %% ===== Colors =====
+    classDef app fill:#ffffff,stroke:#111,stroke-width:3px
+    classDef plan fill:#dbeafe,stroke:#1d4ed8
+    classDef rem fill:#ffedd5,stroke:#c2410c
+    classDef mot fill:#dcfce7,stroke:#15803d
+    classDef col fill:#ede9fe,stroke:#6d28d9
+    classDef benefit fill:#fefce8,stroke:#a16207,font-size:12px
+
+    class APP app
+    class PLAN,P1,P2,P3 plan
+    class REM,R1,R2,R3 rem
+    class MOT,M1,M2 mot
+    class COL,C1,C2 col
+    class P1B,P2B,P3B,R1B,R2B,R3B,M1B,M2B,C1B,C2B benefit
