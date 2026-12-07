@@ -94,7 +94,7 @@ The user chooses one way for each task:
 | 2    | Task types (MENU / HAVE TO DO / BLANK SHEET) + menu items             | Done   |
 | 3    | Mark done ways (after remind / when I click / when I see it)          | Done   |
 | 4    | Reminders table: Once / Every / In … and in …                         | Done   |
-| 5    | Send reminders by email (Scheduler + Queue)                           |        |
+| 5    | Send reminders by email (Scheduler + Queue)                           | Done   |
 | 6    | Delete rules + Trash                                                  |        |
 | 7    | Verb reminders: "when I open the app" + phone-automation link         |        |
 | 8    | Web Push + install as phone app (PWA)                                 |        |

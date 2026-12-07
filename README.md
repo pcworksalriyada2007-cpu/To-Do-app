@@ -33,11 +33,16 @@ php artisan key:generate
 touch database/database.sqlite
 php artisan migrate
 
-# 6. Start the development server
-php artisan serve
+# 6. Start the app (web server + reminders queue + scheduler, all in one)
+composer run dev
 ```
 
-Open **http://127.0.0.1:8000** in your browser.
+Open **http://127.0.0.1:8000** in your browser, then **create an account**.
+Press `Ctrl+C` to stop everything.
+
+> `composer run dev` needs Node.js (any version from 18). Without Node, open 3 Git Bash windows and run one in each:
+> `php artisan serve` · `php artisan queue:work` · `php artisan schedule:work`
+> With only `php artisan serve`, the app works but **reminders are not sent**.
 
 > If `php artisan migrate` asks whether to create the database file, answer **yes**.
 
@@ -47,8 +52,27 @@ Open **http://127.0.0.1:8000** in your browser.
 git pull                 # get your partner's latest changes
 composer install         # only needed if composer.json/composer.lock changed
 php artisan migrate      # only needed if new migrations were added
-php artisan serve
+composer run dev
 ```
+
+## Reminder emails
+
+Every minute the scheduler runs `php artisan reminders:send`, which finds reminders that are due and puts the emails in the queue.
+
+- **While developing**, emails are not really sent. They are written to `storage/logs/laravel.log` (`MAIL_MAILER=log` in `.env`). Open that file to see them.
+- **To send real emails** (for example with Gmail), change these lines in your `.env`. Use a Gmail *App Password*, not your normal password:
+
+  ```
+  MAIL_MAILER=smtp
+  MAIL_HOST=smtp.gmail.com
+  MAIL_PORT=587
+  MAIL_USERNAME=your.address@gmail.com
+  MAIL_PASSWORD=your-app-password
+  MAIL_FROM_ADDRESS=your.address@gmail.com
+  ```
+
+  Never commit `.env`: it holds your password.
+- Times use `APP_TIMEZONE` from `.env` (default `Asia/Muscat`).
 
 Before pushing your own work:
 

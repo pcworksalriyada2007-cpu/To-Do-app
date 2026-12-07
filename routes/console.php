@@ -1,8 +1,8 @@
 <?php
 
-use Illuminate\Foundation\Inspiring;
-use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
+// Send due reminders every minute.
+// Local: `composer run dev` (or `php artisan schedule:work`) runs this.
+// Server: a cron job runs `php artisan schedule:run` every minute.
+Schedule::command('reminders:send')->everyMinute()->withoutOverlapping();
