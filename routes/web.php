@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ContactController;
+use App\Http\Controllers\HelpChainController;
 use App\Http\Controllers\HookController;
 use App\Http\Controllers\NotificationSettingsController;
 use App\Http\Controllers\ReminderController;
@@ -18,6 +19,7 @@ Route::get('hook/{token}', HookController::class)->name('hook')->middleware('thr
 
 // Page a contact opens from a shared task (no login: the secret token is the key)
 Route::get('shared/{token}', [ShareController::class, 'show'])->name('shared.show')->middleware('throttle:60,1');
+Route::post('shared/{token}/answer', [HelpChainController::class, 'answer'])->name('shared.answer')->middleware('throttle:20,1');
 
 // Pages for people who are not logged in
 Route::middleware('guest')->group(function () {
@@ -65,6 +67,10 @@ Route::middleware('auth')->group(function () {
         // Sharing a task with a contact
         Route::post('tasks/{task}/shares', [ShareController::class, 'store'])->name('tasks.shares.store')->middleware('throttle:20,1');
         Route::delete('tasks/{task}/shares/{share}', [ShareController::class, 'destroy'])->name('tasks.shares.destroy');
+
+        // Automatic help: ask people one by one until someone answers
+        Route::post('tasks/{task}/help', [HelpChainController::class, 'store'])->name('tasks.help.store')->middleware('throttle:10,1');
+        Route::post('tasks/{task}/help/{helpChain}/stop', [HelpChainController::class, 'stop'])->name('tasks.help.stop');
 
         // Timer reminders
         Route::post('tasks/{task}/reminders', [ReminderController::class, 'store'])->name('tasks.reminders.store');

@@ -19,6 +19,16 @@
                 <div class="meta">Please remind {{ $task->user->name }}.</div>
             @endif
         </div>
+        @if (! $task->is_done)
+            @if ($share->answered_at)
+                <span class="meta">&#10003; You said you will remind them.</span>
+            @else
+                <form method="POST" action="{{ route('shared.answer', $share->token) }}">
+                    @csrf
+                    <button type="submit" class="btn">OK, I'll remind {{ $task->user->name }}</button>
+                </form>
+            @endif
+        @endif
     </div>
 
     <div class="card">

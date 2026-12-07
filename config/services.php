@@ -18,6 +18,14 @@ return [
         'key' => env('POSTMARK_API_KEY'),
     ],
 
+    // SMS and WhatsApp for help chains. Empty = that way is skipped.
+    'twilio' => [
+        'sid' => env('TWILIO_SID'),
+        'token' => env('TWILIO_TOKEN'),
+        'sms_from' => env('TWILIO_SMS_FROM'),           // e.g. +15551234567
+        'whatsapp_from' => env('TWILIO_WHATSAPP_FROM'), // e.g. +14155238886 (sandbox)
+    ],
+
     'resend' => [
         'key' => env('RESEND_API_KEY'),
     ],

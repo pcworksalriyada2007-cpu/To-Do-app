@@ -25,7 +25,7 @@ class Share extends Model
 
     protected function casts(): array
     {
-        return ['sent_at' => 'datetime', 'viewed_at' => 'datetime'];
+        return ['sent_at' => 'datetime', 'viewed_at' => 'datetime', 'answered_at' => 'datetime'];
     }
 
     public function task(): BelongsTo

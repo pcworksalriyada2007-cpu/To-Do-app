@@ -93,6 +93,20 @@ Reminders can also arrive as notifications, like any app. Turn them on per devic
 
 On the Notifications page you can also turn **email reminders off** once push works.
 
+## Automatic SMS and WhatsApp (help chains)
+
+"Automatic help" on a task page asks your contacts one by one until someone presses **"OK, I'll remind them"**.
+Email works without setup. SMS and WhatsApp are **skipped** until you add a [Twilio](https://www.twilio.com) account to `.env`:
+
+```
+TWILIO_SID=ACxxxxxxxxxxxxxxxx
+TWILIO_TOKEN=your-auth-token
+TWILIO_SMS_FROM=+15551234567        # a Twilio phone number
+TWILIO_WHATSAPP_FROM=+14155238886   # Twilio WhatsApp sandbox number while testing
+```
+
+Twilio charges per message. For WhatsApp, the sandbox only sends to phones that joined it; for real use, WhatsApp needs an approved sender and message template.
+
 Before pushing your own work:
 
 ```bash

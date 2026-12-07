@@ -159,6 +159,11 @@ class Task extends Model
         return $this->hasMany(Share::class)->latest('sent_at');
     }
 
+    public function helpChains(): HasMany
+    {
+        return $this->hasMany(HelpChain::class)->latest('id');
+    }
+
     public function reminders(): HasMany
     {
         return $this->hasMany(Reminder::class)->orderByRaw('next_at IS NULL, next_at');

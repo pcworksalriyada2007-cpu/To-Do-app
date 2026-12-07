@@ -84,6 +84,13 @@
         .device-list { list-style: none; padding: 0; margin: 8px 0 0; }
         .device-list li { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-top: 1px solid #f0f0f0; font-size: .85rem; }
         .device-list form { margin: 0; }
+        .chain { margin-top: 10px; padding: 10px; border-radius: 6px; background: #f9fafb; }
+        .chain.running { background: #eff6ff; }
+        .chain form { margin: 8px 0 0; }
+        .steps { margin: 6px 0 0; padding-left: 22px; font-size: .9rem; }
+        .steps li { padding: 2px 0; }
+        .steps .step-skipped { color: #999; }
+        .steps .step-sent { color: #111; }
         .radios label { display: inline-flex; align-items: center; gap: 4px; font-weight: normal; margin: 4px 14px 0 0; }
     </style>
 </head>

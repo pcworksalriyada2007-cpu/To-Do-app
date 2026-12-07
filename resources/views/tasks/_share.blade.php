@@ -12,7 +12,7 @@
                         <br>
                         <small class="meta">
                             sent {{ $share->sent_at->diffForHumans() }}
-                            &middot; {{ $share->viewed_at ? 'opened '.$share->viewed_at->diffForHumans() : 'not opened yet' }}
+                            &middot; {{ $share->answered_at ? 'answered '.$share->answered_at->diffForHumans() : ($share->viewed_at ? 'opened '.$share->viewed_at->diffForHumans() : 'not opened yet') }}
                         </small>
                     </span>
                     @if ($share->appLink())

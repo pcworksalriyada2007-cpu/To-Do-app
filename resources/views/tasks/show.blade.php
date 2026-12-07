@@ -65,6 +65,8 @@
 
     @include('tasks._reminders')
 
+    @include('tasks._help')
+
     @include('tasks._share')
 
     <div class="card done-box {{ $task->is_done ? 'is-done' : '' }}">

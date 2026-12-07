@@ -10,3 +10,6 @@ Schedule::command('reminders:send')->everyMinute()->withoutOverlapping();
 
 // Apply delete rules (move to trash) and empty the trash after 7 days.
 Schedule::command('tasks:cleanup')->everyMinute()->withoutOverlapping();
+
+// Help chains: if nobody answered in time, ask the next way / next person.
+Schedule::command('help:advance')->everyMinute()->withoutOverlapping();
