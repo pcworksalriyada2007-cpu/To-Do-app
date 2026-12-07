@@ -1,0 +1,91 @@
+@extends('layouts.app')
+
+@section('title', $task->title)
+
+@section('content')
+    <header>
+        <h1>{{ $task->title }}</h1>
+        <a href="{{ route('tasks.index') }}">&larr; Back to list</a>
+    </header>
+
+    @if ($justMarkedDone)
+        <div class="status">Marked as done because you opened it ("When I see it").</div>
+    @endif
+
+    <div class="card" style="margin-bottom:16px">
+        <div class="meta" style="margin-top:0">
+            <span class="badge t-{{ $task->type }}">{{ $task->typeName() }}</span>
+            <span class="badge p-{{ $task->priority }}">{{ ucfirst($task->priority) }}</span>
+            @if ($task->due_date)
+                &nbsp;Due {{ $task->due_date->format('M j, Y') }}
+            @endif
+        </div>
+
+        @if ($task->isHaveToDo() && $task->verb)
+            <p><strong>Remind me when:</strong> {{ $task->verb }}</p>
+        @endif
+
+        @if ($task->description)
+            <div class="note">{{ $task->description }}</div>
+        @endif
+
+        @if ($task->isMenu())
+            <div style="margin-top:12px">
+                <strong>Items</strong>
+                <span class="meta">({{ $task->items->where('is_done', true)->count() }} / {{ $task->items->count() }} done)</span>
+
+                <ul class="items">
+                    @forelse ($task->items as $item)
+                        <li class="{{ $item->is_done ? 'done' : '' }}">
+                            <form method="POST" action="{{ route('tasks.items.toggle', [$task, $item]) }}">
+                                @csrf
+                                @method('PATCH')
+                                <input type="checkbox" onchange="this.form.submit()" @checked($item->is_done)>
+                            </form>
+                            <span>{{ $item->title }}</span>
+                            <form method="POST" action="{{ route('tasks.items.destroy', [$task, $item]) }}">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn btn-light btn-sm" title="Remove item">&times;</button>
+                            </form>
+                        </li>
+                    @empty
+                        <li class="meta">No items yet.</li>
+                    @endforelse
+                </ul>
+
+                <form method="POST" action="{{ route('tasks.items.store', $task) }}" class="add-item">
+                    @csrf
+                    <input type="text" name="title" placeholder="New item" required maxlength="255">
+                    <button type="submit" class="btn btn-sm">Add</button>
+                </form>
+            </div>
+        @endif
+    </div>
+
+    <div class="card done-box {{ $task->is_done ? 'is-done' : '' }}">
+        <div>
+            <strong>{{ $task->is_done ? 'Done' : 'Not done yet' }}</strong>
+            @if ($task->is_done && $task->done_at)
+                <span class="meta">&middot; {{ $task->done_at->diffForHumans() }}</span>
+            @endif
+            <div class="meta">Mark done: {{ $task->doneModeName() }}</div>
+        </div>
+        <form method="POST" action="{{ route('tasks.toggle', $task) }}">
+            @csrf
+            @method('PATCH')
+            <button type="submit" class="btn {{ $task->is_done ? 'btn-light' : '' }}">
+                {{ $task->is_done ? 'Mark as not done' : ($task->isMenu() ? 'Mark whole menu done' : 'Mark done') }}
+            </button>
+        </form>
+    </div>
+
+    <div class="form-actions">
+        <a href="{{ route('tasks.edit', $task) }}" class="btn btn-light">Edit</a>
+        <form method="POST" action="{{ route('tasks.destroy', $task) }}" onsubmit="return confirm('Delete this task?')">
+            @csrf
+            @method('DELETE')
+            <button type="submit" class="btn btn-danger">Delete</button>
+        </form>
+    </div>
+@endsection

@@ -58,6 +58,13 @@
         .add-item { display: flex; gap: 8px; margin-top: 8px; }
         .add-item input { flex: 1; }
         [data-for][hidden] { display: none; }
+        .task-title a { color: inherit; }
+        .task-title a:hover { color: #2563eb; }
+        .note { white-space: pre-wrap; margin-top: 12px; line-height: 1.5; }
+        .done-box { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
+        .done-box form { margin: 0; }
+        .done-box.is-done { background: #f0fdf4; }
+        .radios label { display: inline-flex; align-items: center; gap: 4px; font-weight: normal; margin: 4px 14px 0 0; }
     </style>
 </head>
 <body>

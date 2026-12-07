@@ -35,7 +35,11 @@ class TaskController extends Controller
             ? $request->query('type')
             : Task::HAVE_TO_DO;
 
-        return view('tasks.create', ['task' => new Task(['type' => $type, 'priority' => 'medium'])]);
+        return view('tasks.create', ['task' => new Task([
+            'type' => $type,
+            'done_mode' => Task::DEFAULT_DONE_MODE[$type],
+            'priority' => 'medium',
+        ])]);
     }
 
     public function store(Request $request)
@@ -62,13 +66,19 @@ class TaskController extends Controller
     {
         $this->ensureOwner($request, $task);
 
-        return redirect()->route('tasks.edit', $task);
+        // "When I see it": opening this page marks the task done.
+        $wasDone = $task->is_done;
+        $task->markSeen();
+        $justMarkedDone = ! $wasDone && $task->is_done;
+
+        $task->load('items');
+
+        return view('tasks.show', compact('task', 'justMarkedDone'));
     }
 
     public function edit(Request $request, Task $task)
     {
         $this->ensureOwner($request, $task);
-        $task->load('items');
 
         return view('tasks.edit', compact('task'));
     }
@@ -78,7 +88,7 @@ class TaskController extends Controller
         $this->ensureOwner($request, $task);
         $task->update($this->validated($request, creating: false, task: $task));
 
-        return redirect()->route('tasks.index')->with('status', 'Task updated.');
+        return redirect()->route('tasks.show', $task)->with('status', 'Task updated.');
     }
 
     public function toggle(Request $request, Task $task)
@@ -105,6 +115,7 @@ class TaskController extends Controller
             'verb' => ['nullable', 'string', 'max:255'],
             'due_date' => ['nullable', 'date'],
             'priority' => ['required', Rule::in(Task::PRIORITIES)],
+            'done_mode' => ['nullable', Rule::in(array_keys(Task::DONE_MODES))],
         ];
 
         // The type is chosen once, when the task is created.
@@ -120,6 +131,9 @@ class TaskController extends Controller
         if ($type !== Task::HAVE_TO_DO) {
             $data['verb'] = null; // only HAVE TO DO has a verb
         }
+
+        // No choice sent: new task gets its type's default, an edited task keeps its current way.
+        $data['done_mode'] ??= $creating ? Task::DEFAULT_DONE_MODE[$type] : $task->done_mode;
 
         $data['is_done'] = $request->boolean('is_done');
 

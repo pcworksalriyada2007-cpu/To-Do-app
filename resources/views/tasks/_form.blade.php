@@ -62,6 +62,21 @@
     @endforeach
 </select>
 
+<label>Mark done</label>
+<div class="radios">
+    @foreach (\App\Models\Task::DONE_MODES as $mode => $modeName)
+        <label>
+            <input type="radio" name="done_mode" value="{{ $mode }}" @checked(old('done_mode', $task->done_mode) === $mode)>
+            {{ $modeName }}
+        </label>
+    @endforeach
+</div>
+<div class="hint">
+    <b>After remind</b>: done when the reminder is sent (reminders come in a later step).
+    <b>When I click</b>: you press "Mark done".
+    <b>When I see it</b>: done when you open the task.
+</div>
+
 <div class="check" style="margin-top:12px">
     <input type="checkbox" id="is_done" name="is_done" value="1" @checked(old('is_done', $task->is_done))>
     <label for="is_done">Done</label>
@@ -83,7 +98,20 @@
             label.textContent = type === 'blank_sheet' ? 'Note' : 'Description';
         }
 
-        radios.forEach(r => r.addEventListener('change', update));
+        // When creating: change the default "Mark done" with the type, until the user picks one.
+        const defaults = @json(\App\Models\Task::DEFAULT_DONE_MODE);
+        let doneTouched = @json(old('done_mode') !== null);
+        document.querySelectorAll('input[name="done_mode"]').forEach(r =>
+            r.addEventListener('change', () => { doneTouched = true; }));
+
+        radios.forEach(r => r.addEventListener('change', () => {
+            if (!doneTouched) {
+                const want = defaults[r.value];
+                const target = document.querySelector('input[name="done_mode"][value="' + want + '"]');
+                if (target) target.checked = true;
+            }
+            update();
+        }));
         update();
     })();
 </script>

@@ -18,7 +18,7 @@ class TaskItemController extends Controller
         $data['position'] = (int) $task->items()->max('position') + 1;
         $task->items()->create($data);
 
-        return redirect()->route('tasks.edit', $task);
+        return redirect()->route('tasks.show', $task);
     }
 
     public function toggle(Request $request, Task $task, TaskItem $item)
@@ -26,7 +26,7 @@ class TaskItemController extends Controller
         $this->ensureOwner($request, $task);
         $item->update(['is_done' => ! $item->is_done]);
 
-        return back(fallback: route('tasks.edit', $task));
+        return back(fallback: route('tasks.show', $task));
     }
 
     public function destroy(Request $request, Task $task, TaskItem $item)
@@ -34,6 +34,6 @@ class TaskItemController extends Controller
         $this->ensureOwner($request, $task);
         $item->delete();
 
-        return redirect()->route('tasks.edit', $task);
+        return redirect()->route('tasks.show', $task);
     }
 }

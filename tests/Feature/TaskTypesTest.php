@@ -86,13 +86,13 @@ class TaskTypesTest extends TestCase
     {
         $task = $this->user->tasks()->create(['type' => 'menu', 'title' => 'Trip', 'priority' => 'low']);
 
-        $this->post("/tasks/{$task->id}/items", ['title' => 'Passport'])->assertRedirect("/tasks/{$task->id}/edit");
+        $this->post("/tasks/{$task->id}/items", ['title' => 'Passport'])->assertRedirect("/tasks/{$task->id}");
         $item = $task->items()->firstOrFail();
 
         $this->patch("/tasks/{$task->id}/items/{$item->id}/toggle");
         $this->assertTrue($item->fresh()->is_done);
 
-        $this->get("/tasks/{$task->id}/edit")->assertSee('Passport')->assertSee('1 / 1 done');
+        $this->get("/tasks/{$task->id}")->assertSee('Passport')->assertSee('1 / 1 done');
 
         $this->delete("/tasks/{$task->id}/items/{$item->id}");
         $this->assertDatabaseCount('task_items', 0);

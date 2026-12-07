@@ -26,7 +26,7 @@
                 </form>
 
                 <div class="task-body">
-                    <div class="task-title">{{ $task->title }}</div>
+                    <div class="task-title"><a href="{{ route('tasks.show', $task) }}">{{ $task->title }}</a></div>
 
                     @if ($task->isHaveToDo() && $task->verb)
                         <div class="meta">When: {{ $task->verb }}</div>
@@ -41,6 +41,9 @@
                     <div class="meta">
                         <span class="badge t-{{ $task->type }}">{{ $task->typeName() }}</span>
                         <span class="badge p-{{ $task->priority }}">{{ ucfirst($task->priority) }}</span>
+                        @if ($task->done_mode !== \App\Models\Task::DONE_ON_CLICK)
+                            <span class="badge t-blank_sheet">Done: {{ strtolower($task->doneModeName()) }}</span>
+                        @endif
                         @if ($task->due_date)
                             &nbsp;Due {{ $task->due_date->format('M j, Y') }}
                         @endif
@@ -48,7 +51,7 @@
                 </div>
 
                 <div class="actions">
-                    <a href="{{ route('tasks.edit', $task) }}" class="btn btn-light btn-sm">{{ $task->isMenu() ? 'Open' : 'Edit' }}</a>
+                    <a href="{{ route('tasks.edit', $task) }}" class="btn btn-light btn-sm">Edit</a>
                     <form method="POST" action="{{ route('tasks.destroy', $task) }}"
                           onsubmit="return confirm('Delete this task?')">
                         @csrf

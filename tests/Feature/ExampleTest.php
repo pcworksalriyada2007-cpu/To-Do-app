@@ -33,7 +33,7 @@ class ExampleTest extends TestCase
         $this->get('/tasks')->assertSee('Buy milk');
 
         $this->put("/tasks/{$task->id}", ['title' => 'Buy bread', 'priority' => 'low', 'is_done' => '1'])
-            ->assertRedirect('/tasks');
+            ->assertRedirect("/tasks/{$task->id}");
         $this->assertTrue($task->fresh()->is_done);
 
         $this->patch("/tasks/{$task->id}/toggle");
