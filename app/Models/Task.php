@@ -86,6 +86,11 @@ class Task extends Model
         return $this->hasMany(TaskItem::class)->orderBy('position')->orderBy('id');
     }
 
+    public function reminders(): HasMany
+    {
+        return $this->hasMany(Reminder::class)->orderByRaw('next_at IS NULL, next_at');
+    }
+
     public function typeName(): string
     {
         return self::TYPES[$this->type] ?? $this->type;

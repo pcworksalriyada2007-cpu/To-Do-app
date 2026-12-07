@@ -47,6 +47,9 @@
                         @if ($task->due_date)
                             &nbsp;Due {{ $task->due_date->format('M j, Y') }}
                         @endif
+                        @if ($task->next_reminder_at && ! $task->is_done)
+                            &nbsp;&#128276; {{ \Illuminate\Support\Carbon::parse($task->next_reminder_at)->diffForHumans() }}
+                        @endif
                     </div>
                 </div>
 

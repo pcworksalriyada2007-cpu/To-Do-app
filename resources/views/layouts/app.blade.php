@@ -64,6 +64,13 @@
         .done-box { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
         .done-box form { margin: 0; }
         .done-box.is-done { background: #f0fdf4; }
+        [data-kind][hidden] { display: none; }
+        .inline { display: flex; gap: 8px; align-items: center; }
+        .inline input[type=number] { width: 90px; padding: 8px; border: 1px solid #ccc; border-radius: 6px; }
+        .inline select { width: auto; }
+        details summary { list-style: none; cursor: pointer; }
+        details summary::-webkit-details-marker { display: none; }
+        input[type=datetime-local] { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 6px; font: inherit; }
         .radios label { display: inline-flex; align-items: center; gap: 4px; font-weight: normal; margin: 4px 14px 0 0; }
     </style>
 </head>

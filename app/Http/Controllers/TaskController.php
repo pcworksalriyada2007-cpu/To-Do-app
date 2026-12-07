@@ -21,6 +21,7 @@ class TaskController extends Controller
                 'items',
                 'items as done_items_count' => fn ($q) => $q->where('is_done', true),
             ])
+            ->withMin(['reminders as next_reminder_at' => fn ($q) => $q->whereNotNull('next_at')], 'next_at')
             ->orderBy('is_done')
             ->orderByRaw('due_date IS NULL, due_date')
             ->latest()
@@ -71,7 +72,7 @@ class TaskController extends Controller
         $task->markSeen();
         $justMarkedDone = ! $wasDone && $task->is_done;
 
-        $task->load('items');
+        $task->load('items', 'reminders');
 
         return view('tasks.show', compact('task', 'justMarkedDone'));
     }

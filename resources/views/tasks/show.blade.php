@@ -63,6 +63,8 @@
         @endif
     </div>
 
+    @include('tasks._reminders')
+
     <div class="card done-box {{ $task->is_done ? 'is-done' : '' }}">
         <div>
             <strong>{{ $task->is_done ? 'Done' : 'Not done yet' }}</strong>

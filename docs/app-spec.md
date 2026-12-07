@@ -58,6 +58,10 @@ The person does not need an account. The message goes by their sharing way.
 | **Verb**  | "Remind me when …" (e.g. when I open an app on my phone)         |
 | **Timer** | **Once** (one time) · **Every** (repeat) · **In … and in …** (several times, e.g. in 1 day and in 1 hour) |
 
+- **In … and in …** is counted from the moment the reminder is saved.
+- **Every …** with no start time begins one period from now. If the app was off, missed times are skipped (no flood of reminders).
+- Times use the app timezone (`APP_TIMEZONE` in `.env`, default `Asia/Muscat`).
+
 Note: "when I open an app on my phone" cannot be seen by a website.
 Plan: a phone automation (iPhone Shortcuts "App is opened", Android MacroDroid/Tasker) calls our app's link, and our app sends the reminder. Later, a real phone app can do it directly.
 
@@ -89,7 +93,7 @@ The user chooses one way for each task:
 | 1    | Users: register, login, logout. Each user sees only their own tasks.  | Done   |
 | 2    | Task types (MENU / HAVE TO DO / BLANK SHEET) + menu items             | Done   |
 | 3    | Mark done ways (after remind / when I click / when I see it)          | Done   |
-| 4    | Reminders table: Once / Every / In … and in …                         |        |
+| 4    | Reminders table: Once / Every / In … and in …                         | Done   |
 | 5    | Send reminders by email (Scheduler + Queue)                           |        |
 | 6    | Delete rules + Trash                                                  |        |
 | 7    | Verb reminders: "when I open the app" + phone-automation link         |        |
