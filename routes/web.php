@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\HookController;
+use App\Http\Controllers\NotificationSettingsController;
 use App\Http\Controllers\ReminderController;
 use App\Http\Controllers\TaskController;
 use App\Http\Controllers\TaskItemController;
@@ -24,6 +25,14 @@ Route::middleware('guest')->group(function () {
 // Pages for logged-in users
 Route::middleware('auth')->group(function () {
     Route::post('logout', [AuthController::class, 'logout'])->name('logout');
+
+    // Notifications: push (per device) and email
+    Route::get('notifications', [NotificationSettingsController::class, 'edit'])->name('notifications.edit');
+    Route::patch('notifications/email', [NotificationSettingsController::class, 'updateEmail'])->name('notifications.email');
+    Route::post('notifications/test', [NotificationSettingsController::class, 'test'])->name('notifications.test');
+    Route::delete('notifications/devices/{id}', [NotificationSettingsController::class, 'destroyDevice'])->name('notifications.devices.destroy');
+    Route::post('push/subscribe', [NotificationSettingsController::class, 'subscribe'])->name('push.subscribe');
+    Route::post('push/unsubscribe', [NotificationSettingsController::class, 'unsubscribe'])->name('push.unsubscribe');
 
     // Triggers (verbs) and their links
     Route::get('triggers', [TriggerController::class, 'index'])->name('triggers.index');

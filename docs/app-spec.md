@@ -106,7 +106,7 @@ The user chooses one way for each task:
 | 5    | Send reminders by email (Scheduler + Queue)                           | Done   |
 | 6    | Delete rules + Trash                                                  | Done   |
 | 7    | Verb reminders: "when I open the app" + phone-automation link         | Done   |
-| 8    | Web Push + install as phone app (PWA)                                 |        |
+| 8    | Web Push + install as phone app (PWA)                                 | Done   |
 | 9    | Sharing: contacts, email, WhatsApp link                               |        |
 | 10   | Priority: way order + person order, move on if not done in time       |        |
 | 11   | SMS and automatic WhatsApp (paid provider, e.g. Twilio)               |        |

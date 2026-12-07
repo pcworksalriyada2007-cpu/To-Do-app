@@ -6,6 +6,7 @@
     <header>
         <h1>{{ config('app.name') }}</h1>
         <div class="actions">
+            <a href="{{ route('notifications.edit') }}" class="btn btn-light" title="Notifications">&#128276;</a>
             <a href="{{ route('triggers.index') }}" class="btn btn-light">Triggers</a>
             <a href="{{ route('tasks.trash') }}" class="btn btn-light">Trash</a>
             <a href="{{ route('tasks.create', $type ? ['type' => $type] : []) }}" class="btn">+ New task</a>

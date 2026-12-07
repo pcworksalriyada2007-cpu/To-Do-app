@@ -74,6 +74,25 @@ Every minute the scheduler runs `php artisan reminders:send`, which finds remind
   Never commit `.env`: it holds your password.
 - Times use `APP_TIMEZONE` from `.env` (default `Asia/Muscat`).
 
+## Push notifications (phone and computer)
+
+Reminders can also arrive as notifications, like any app. Turn them on per device on the **🔔 Notifications** page.
+
+1. **Once per developer**, create your own push keys (they are saved in your `.env`):
+
+   ```bash
+   php artisan webpush:vapid
+   ```
+
+   Also set `VAPID_SUBJECT=mailto:your.address@example.com` in `.env` (Apple needs it).
+2. On this computer, `http://127.0.0.1:8000` works for testing.
+3. **Phones need https.** Before the app is on a real server, use a tunnel, for example
+   [cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/do-more-with-tunnels/trycloudflare/):
+   `cloudflared tunnel --url http://127.0.0.1:8000`, then put the https address in `APP_URL`.
+4. **Install the app:** Android Chrome → menu → *Install app*. iPhone Safari (iOS 16.4+) → Share → *Add to Home Screen*, then open it from the Home Screen and turn on notifications there.
+
+On the Notifications page you can also turn **email reminders off** once push works.
+
 Before pushing your own work:
 
 ```bash

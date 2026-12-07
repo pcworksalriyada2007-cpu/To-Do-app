@@ -3,6 +3,13 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="theme-color" content="#2563eb">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="icon" type="image/png" href="/icons/icon-192.png">
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="To Do">
     <title>@yield('title', 'Tasks') · {{ config('app.name') }}</title>
     <style>
         * { box-sizing: border-box; }
@@ -74,6 +81,9 @@
         .open-app { background: #fffbeb; border: 1px solid #fde68a; margin-bottom: 14px; }
         .open-app ul { margin: 6px 0 0; padding-left: 20px; }
         code { background: #f3f4f6; padding: 1px 4px; border-radius: 4px; font-size: .85em; }
+        .device-list { list-style: none; padding: 0; margin: 8px 0 0; }
+        .device-list li { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-top: 1px solid #f0f0f0; font-size: .85rem; }
+        .device-list form { margin: 0; }
         .radios label { display: inline-flex; align-items: center; gap: 4px; font-weight: normal; margin: 4px 14px 0 0; }
     </style>
 </head>
@@ -93,5 +103,6 @@
     @endif
     @yield('content')
 </div>
+<script src="/js/push.js" defer></script>
 </body>
 </html>
