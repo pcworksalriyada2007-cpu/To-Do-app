@@ -40,6 +40,7 @@ class ExampleTest extends TestCase
         $this->assertFalse($task->fresh()->is_done);
 
         $this->delete("/tasks/{$task->id}")->assertRedirect('/tasks');
-        $this->assertDatabaseCount('tasks', 0);
+        $this->assertSoftDeleted($task); // moved to the trash
+        $this->get('/tasks')->assertDontSee('Buy bread');
     }
 }

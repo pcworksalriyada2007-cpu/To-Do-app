@@ -25,6 +25,7 @@ class SendDueReminders extends Command
         Reminder::query()
             ->whereNotNull('next_at')
             ->where('next_at', '<=', $now)
+            ->whereHas('task') // not for tasks in the trash
             ->with('task.user')
             ->orderBy('next_at')
             ->chunkById(100, function ($reminders) use ($now, &$sent, &$skipped) {
@@ -43,6 +44,7 @@ class SendDueReminders extends Command
                     // Move next_at forward first, so a crash can never send the same reminder twice.
                     $reminder->markSent($now);
 
+                    $task->increment('reminded_count'); // used by "delete after N reminders"
                     $task->user->notify(new TaskReminder($task));
                     $task->markReminded(); // "After remind" tasks become done now
 

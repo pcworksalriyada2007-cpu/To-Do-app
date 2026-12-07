@@ -5,7 +5,10 @@
 @section('content')
     <header>
         <h1>{{ config('app.name') }}</h1>
-        <a href="{{ route('tasks.create', $type ? ['type' => $type] : []) }}" class="btn">+ New task</a>
+        <div class="actions">
+            <a href="{{ route('tasks.trash') }}" class="btn btn-light">Trash</a>
+            <a href="{{ route('tasks.create', $type ? ['type' => $type] : []) }}" class="btn">+ New task</a>
+        </div>
     </header>
 
     <nav class="filters">
@@ -56,7 +59,7 @@
                 <div class="actions">
                     <a href="{{ route('tasks.edit', $task) }}" class="btn btn-light btn-sm">Edit</a>
                     <form method="POST" action="{{ route('tasks.destroy', $task) }}"
-                          onsubmit="return confirm('Delete this task?')">
+                          onsubmit="return confirm('Move this task to the trash?')">
                         @csrf
                         @method('DELETE')
                         <button type="submit" class="btn btn-danger btn-sm">Delete</button>

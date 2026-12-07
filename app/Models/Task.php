@@ -5,9 +5,13 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Carbon;
 
 class Task extends Model
 {
+    use SoftDeletes;
+
     // ----- Types -----
     public const MENU = 'menu';
     public const HAVE_TO_DO = 'have_to_do';
@@ -39,6 +43,41 @@ class Task extends Model
         self::BLANK_SHEET => self::DONE_ON_SEE,
     ];
 
+    // ----- Delete rules -----
+    public const DELETE_NEVER = 'never';
+    public const DELETE_AFTER_DONE = 'after_done';
+    public const DELETE_TIMER = 'timer';
+    public const DELETE_AFTER_REMINDERS = 'after_reminders';
+    public const DELETE_ONCE_READ = 'once_read';
+    public const DELETE_AFTER_READINGS = 'after_readings';
+
+    /** Delete rules and the names shown to the user. */
+    public const DELETE_RULES = [
+        self::DELETE_AFTER_DONE => 'After done',
+        self::DELETE_TIMER => 'Timer',
+        self::DELETE_AFTER_REMINDERS => 'After N reminders',
+        self::DELETE_ONCE_READ => 'Once read',
+        self::DELETE_AFTER_READINGS => 'After N readings',
+        self::DELETE_NEVER => 'Never (keep it)',
+    ];
+
+    /** Which delete rules each type can use ("never" is always allowed). */
+    public const DELETE_RULES_BY_TYPE = [
+        self::HAVE_TO_DO => [self::DELETE_AFTER_DONE, self::DELETE_TIMER, self::DELETE_NEVER],
+        self::MENU => [self::DELETE_AFTER_REMINDERS, self::DELETE_TIMER, self::DELETE_NEVER],
+        self::BLANK_SHEET => [self::DELETE_ONCE_READ, self::DELETE_AFTER_READINGS, self::DELETE_NEVER],
+    ];
+
+    /** Default delete rule for each type: [rule, count]. */
+    public const DEFAULT_DELETE = [
+        self::HAVE_TO_DO => [self::DELETE_AFTER_DONE, null],
+        self::MENU => [self::DELETE_AFTER_REMINDERS, 5],
+        self::BLANK_SHEET => [self::DELETE_ONCE_READ, null],
+    ];
+
+    /** Days a task stays in the trash before it is removed for good. */
+    public const TRASH_DAYS = 7;
+
     public const PRIORITIES = ['low', 'medium', 'high'];
 
     protected $fillable = [
@@ -49,12 +88,16 @@ class Task extends Model
         'due_date',
         'is_done',
         'done_mode',
+        'delete_rule',
+        'delete_count',
+        'delete_at',
         'priority',
     ];
 
     protected $attributes = [
         'type' => self::HAVE_TO_DO,
         'done_mode' => self::DONE_ON_CLICK,
+        'delete_rule' => self::DELETE_NEVER,
     ];
 
     protected function casts(): array
@@ -63,6 +106,11 @@ class Task extends Model
             'due_date' => 'date',
             'is_done' => 'boolean',
             'done_at' => 'datetime',
+            'delete_at' => 'datetime',
+            'delete_count' => 'integer',
+            'read_count' => 'integer',
+            'reminded_count' => 'integer',
+            'auto_deleted' => 'boolean',
         ];
     }
 
@@ -130,5 +178,66 @@ class Task extends Model
         if ($this->done_mode === self::DONE_AFTER_REMIND && ! $this->is_done) {
             $this->update(['is_done' => true]);
         }
+    }
+
+    /** Delete rule in words, e.g. "After 5 reminders". */
+    public function deleteRuleText(): string
+    {
+        return match ($this->delete_rule) {
+            self::DELETE_AFTER_DONE => 'After done',
+            self::DELETE_TIMER => $this->delete_at ? 'On '.$this->delete_at->format('D M j, H:i') : 'Timer',
+            self::DELETE_AFTER_REMINDERS => 'After '.$this->delete_count.' '.str('reminder')->plural($this->delete_count),
+            self::DELETE_ONCE_READ => 'Once read',
+            self::DELETE_AFTER_READINGS => 'After '.$this->delete_count.' '.str('reading')->plural($this->delete_count),
+            default => 'Never',
+        };
+    }
+
+    /** Has this task reached its delete rule? */
+    public function shouldAutoDelete(?Carbon $now = null): bool
+    {
+        $now ??= now();
+
+        return match ($this->delete_rule) {
+            self::DELETE_AFTER_DONE => $this->is_done,
+            self::DELETE_TIMER => $this->delete_at !== null && $this->delete_at->lte($now),
+            self::DELETE_AFTER_REMINDERS => $this->delete_count > 0 && $this->reminded_count >= $this->delete_count,
+            self::DELETE_ONCE_READ => $this->read_count >= 1,
+            self::DELETE_AFTER_READINGS => $this->delete_count > 0 && $this->read_count >= $this->delete_count,
+            default => false,
+        };
+    }
+
+    /** Move to the trash because the delete rule was reached. */
+    public function autoDelete(): void
+    {
+        $this->auto_deleted = true;
+        $this->save();
+        $this->delete();
+    }
+
+    /** Bring back from the trash. */
+    public function restoreFromTrash(): void
+    {
+        // If its own rule moved it to the trash, it would go straight back: turn auto-delete off.
+        if ($this->auto_deleted) {
+            $this->delete_rule = self::DELETE_NEVER;
+            $this->auto_deleted = false;
+        }
+        $this->restore();
+
+        // Reminders that were due while in the trash jump to their next time (no late flood).
+        foreach ($this->reminders as $reminder) {
+            if ($reminder->next_at && $reminder->next_at->lte(now())) {
+                $reminder->next_at = $reminder->nextTimeAfter(now());
+                $reminder->save();
+            }
+        }
+    }
+
+    /** When it will be removed from the trash for good. */
+    public function purgeAt(): ?Carbon
+    {
+        return $this->deleted_at?->copy()->addDays(self::TRASH_DAYS);
     }
 }

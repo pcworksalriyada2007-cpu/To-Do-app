@@ -77,6 +77,45 @@
     <b>When I see it</b>: done when you open the task.
 </div>
 
+@php($rule = old('delete_rule', $task->delete_rule))
+@php($timerMode = old('delete_timer', 'date'))
+<label for="delete_rule">Auto delete</label>
+<select id="delete_rule" name="delete_rule">
+    @foreach (\App\Models\Task::DELETE_RULES as $key => $ruleName)
+        <option value="{{ $key }}" @selected($rule === $key)
+                data-types="{{ collect(\App\Models\Task::DELETE_RULES_BY_TYPE)->filter(fn ($rules) => in_array($key, $rules))->keys()->join(' ') }}">
+            {{ $ruleName }}
+        </option>
+    @endforeach
+</select>
+
+<div data-rule="after_reminders after_readings" class="inline" style="margin-top:8px">
+    <span>N =</span>
+    <input type="number" name="delete_count" min="1" max="1000" value="{{ old('delete_count', $task->delete_count ?? 5) }}">
+</div>
+
+<div data-rule="timer" style="margin-top:8px">
+    <div class="radios">
+        <label><input type="radio" name="delete_timer" value="date" @checked($timerMode === 'date')> On a date</label>
+        <label><input type="radio" name="delete_timer" value="period" @checked($timerMode === 'period')> After a period</label>
+    </div>
+    <div data-timer="date" style="margin-top:6px">
+        <input type="datetime-local" name="delete_on"
+               value="{{ old('delete_on', $task->delete_at?->format('Y-m-d\TH:i')) }}">
+    </div>
+    <div data-timer="period" class="inline" style="margin-top:6px">
+        <span>after</span>
+        <input type="number" name="delete_after_value" min="1" max="1000" value="{{ old('delete_after_value', 7) }}">
+        <select name="delete_after_unit">
+            @foreach (\App\Models\Reminder::UNITS as $unit)
+                <option value="{{ $unit }}" @selected(old('delete_after_unit', 'day') === $unit)>{{ $unit }}(s)</option>
+            @endforeach
+        </select>
+        <span class="meta">from when the task was created</span>
+    </div>
+</div>
+<div class="hint">Deleted tasks go to the Trash for {{ \App\Models\Task::TRASH_DAYS }} days, so you can bring them back.</div>
+
 <div class="check" style="margin-top:12px">
     <input type="checkbox" id="is_done" name="is_done" value="1" @checked(old('is_done', $task->is_done))>
     <label for="is_done">Done</label>
@@ -89,13 +128,18 @@
         const radios = document.querySelectorAll('input[name="type"]');
         const label = document.querySelector('[data-label-for="description"]');
 
-        function update() {
+        function currentType() {
             const checked = document.querySelector('input[name="type"]:checked');
-            const type = fixedType || (checked ? checked.value : 'have_to_do');
+            return fixedType || (checked ? checked.value : 'have_to_do');
+        }
+
+        function update() {
+            const type = currentType();
             document.querySelectorAll('[data-for]').forEach(el => {
                 el.hidden = el.dataset.for !== type;
             });
             label.textContent = type === 'blank_sheet' ? 'Note' : 'Description';
+            updateDelete(type);
         }
 
         // When creating: change the default "Mark done" with the type, until the user picks one.
@@ -103,6 +147,34 @@
         let doneTouched = @json(old('done_mode') !== null);
         document.querySelectorAll('input[name="done_mode"]').forEach(r =>
             r.addEventListener('change', () => { doneTouched = true; }));
+
+        // Auto delete: only the rules of this type, and only the fields of the chosen rule.
+        const deleteDefaults = @json(\App\Models\Task::DEFAULT_DELETE);
+        const ruleSelect = document.getElementById('delete_rule');
+
+        function updateDelete(type) {
+            ruleSelect.querySelectorAll('option').forEach(o => {
+                const ok = o.dataset.types.split(' ').includes(type);
+                o.hidden = !ok;
+                o.disabled = !ok;
+            });
+            if (ruleSelect.selectedOptions[0].disabled) {
+                ruleSelect.value = deleteDefaults[type][0];
+            }
+            const rule = ruleSelect.value;
+            document.querySelectorAll('[data-rule]').forEach(el => {
+                el.hidden = !el.dataset.rule.split(' ').includes(rule);
+            });
+            const timer = (document.querySelector('input[name="delete_timer"]:checked') || {}).value;
+            document.querySelectorAll('[data-timer]').forEach(el => { el.hidden = el.dataset.timer !== timer; });
+            // Send only the fields that are shown.
+            document.querySelectorAll('[data-rule] input, [data-rule] select').forEach(i => {
+                i.disabled = i.closest('[hidden]') !== null;
+            });
+        }
+        ruleSelect.addEventListener('change', () => updateDelete(currentType()));
+        document.querySelectorAll('input[name="delete_timer"]').forEach(r =>
+            r.addEventListener('change', () => updateDelete(currentType())));
 
         radios.forEach(r => r.addEventListener('change', () => {
             if (!doneTouched) {

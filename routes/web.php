@@ -20,6 +20,11 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('logout', [AuthController::class, 'logout'])->name('logout');
 
+    // Trash
+    Route::get('trash', [TaskController::class, 'trash'])->name('tasks.trash');
+    Route::patch('trash/{task}/restore', [TaskController::class, 'restore'])->name('tasks.restore')->withTrashed();
+    Route::delete('trash/{task}', [TaskController::class, 'forceDestroy'])->name('tasks.forceDestroy')->withTrashed();
+
     Route::patch('tasks/{task}/toggle', [TaskController::class, 'toggle'])->name('tasks.toggle');
     Route::resource('tasks', TaskController::class);
 

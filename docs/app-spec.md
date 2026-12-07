@@ -38,7 +38,10 @@ Each task has **one** delete rule.
 
 - **Timer** can be **after a period** (e.g. 7 days after creation) or **on a date**.
 - **Read** = the user opens the task page.
-- Deleted tasks go to a **Trash** for 7 days, then they are removed for good.
+- Every type can also choose **Never** (keep the task).
+- Deleted tasks (by hand or by a rule) go to a **Trash** for 7 days, then they are removed for good.
+- Restoring a task that its own rule deleted turns its auto delete to **Never**, so it does not go straight back to the trash.
+- Opening the edit page or the list is **not** a reading. Only opening the task page is.
 
 ### 3.2 Sharing
 
@@ -95,7 +98,7 @@ The user chooses one way for each task:
 | 3    | Mark done ways (after remind / when I click / when I see it)          | Done   |
 | 4    | Reminders table: Once / Every / In … and in …                         | Done   |
 | 5    | Send reminders by email (Scheduler + Queue)                           | Done   |
-| 6    | Delete rules + Trash                                                  |        |
+| 6    | Delete rules + Trash                                                  | Done   |
 | 7    | Verb reminders: "when I open the app" + phone-automation link         |        |
 | 8    | Web Push + install as phone app (PWA)                                 |        |
 | 9    | Sharing: contacts, email, WhatsApp link                               |        |

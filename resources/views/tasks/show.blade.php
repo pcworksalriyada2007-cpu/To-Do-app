@@ -72,6 +72,10 @@
                 <span class="meta">&middot; {{ $task->done_at->diffForHumans() }}</span>
             @endif
             <div class="meta">Mark done: {{ $task->doneModeName() }}</div>
+            <div class="meta">Auto delete: {{ $task->deleteRuleText() }}
+                @if ($task->delete_rule === 'after_reminders') ({{ $task->reminded_count }} sent so far) @endif
+                @if (in_array($task->delete_rule, ['once_read', 'after_readings'])) (read {{ $task->read_count }} {{ str('time')->plural($task->read_count) }}) @endif
+            </div>
         </div>
         <form method="POST" action="{{ route('tasks.toggle', $task) }}">
             @csrf
@@ -84,7 +88,7 @@
 
     <div class="form-actions">
         <a href="{{ route('tasks.edit', $task) }}" class="btn btn-light">Edit</a>
-        <form method="POST" action="{{ route('tasks.destroy', $task) }}" onsubmit="return confirm('Delete this task?')">
+        <form method="POST" action="{{ route('tasks.destroy', $task) }}" onsubmit="return confirm('Move this task to the trash?')">
             @csrf
             @method('DELETE')
             <button type="submit" class="btn btn-danger">Delete</button>

@@ -155,12 +155,14 @@ class RemindersTest extends TestCase
         $this->assertDatabaseCount('reminders', 0);
     }
 
-    public function test_reminders_are_deleted_with_their_task(): void
+    public function test_reminders_are_deleted_when_task_is_deleted_for_good(): void
     {
         $this->post($this->url(), ['kind' => 'once', 'remind_at' => '2026-12-08T09:00']);
 
-        $this->delete("/tasks/{$this->task->id}");
+        $this->delete("/tasks/{$this->task->id}");          // to the trash: reminder kept
+        $this->assertDatabaseCount('reminders', 1);
 
+        $this->delete("/trash/{$this->task->id}");          // for good: reminder gone
         $this->assertDatabaseCount('reminders', 0);
     }
 
