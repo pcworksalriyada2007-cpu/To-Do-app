@@ -5,7 +5,7 @@
 
     @if ($task->verbIsThisApp())
         <div class="meta">Also: when you open this app, this task shows at the top of your list.</div>
-    @elseif ($task->isHaveToDo() && $task->trigger)
+    @elseif ($task->isTodo() && $task->trigger)
         <div class="meta">Also: when {{ $task->trigger->name }} &mdash; set up the phone link in <a href="{{ route('triggers.index') }}">Triggers</a>.</div>
     @endif
 

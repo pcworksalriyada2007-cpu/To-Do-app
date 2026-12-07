@@ -31,7 +31,7 @@ class TaskController extends Controller
 
         // "Remind me when I open this app": show these tasks at the top.
         $openAppTasks = $request->user()->tasks()
-            ->where('type', Task::HAVE_TO_DO)
+            ->where('type', Task::TODO)
             ->where('is_done', false)
             ->whereNotNull('verb')
             ->get()
@@ -50,7 +50,7 @@ class TaskController extends Controller
     {
         $type = array_key_exists($request->query('type', ''), Task::TYPES)
             ? $request->query('type')
-            : Task::HAVE_TO_DO;
+            : Task::TODO;
 
         return view('tasks.create', ['task' => new Task([
             'type' => $type,
@@ -68,7 +68,7 @@ class TaskController extends Controller
         $task = $request->user()->tasks()->create($data);
         $task->syncTrigger();
 
-        if ($task->isMenu()) {
+        if ($task->isTodo()) {
             $lines = preg_split('/\r\n|\r|\n/', (string) $request->input('items'));
             $position = 0;
             foreach ($lines as $line) {
@@ -182,8 +182,8 @@ class TaskController extends Controller
         unset($data['items']);
 
         $type = $creating ? $data['type'] : $task->type;
-        if ($type !== Task::HAVE_TO_DO) {
-            $data['verb'] = null; // only HAVE TO DO has a verb
+        if ($type !== Task::TODO) {
+            $data['verb'] = null; // only a to do list has a verb
         }
 
         $data += $this->validatedDeleteRule($request, $type, $creating, $task);

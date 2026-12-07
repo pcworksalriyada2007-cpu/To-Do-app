@@ -20,21 +20,22 @@ class TaskTypesTest extends TestCase
         $this->actingAs($this->user);
     }
 
-    public function test_create_page_shows_all_three_types(): void
+    public function test_create_page_shows_the_two_types(): void
     {
         $this->get('/tasks/create')->assertOk()
-            ->assertSee('Menu')->assertSee('Have to do')->assertSee('Blank sheet');
+            ->assertSee('To do list')->assertSee('Blank sheet')
+            ->assertDontSee('value="menu"', false)->assertDontSee('value="have_to_do"', false);
     }
 
     public function test_menu_is_created_with_items_one_per_line(): void
     {
         $this->post('/tasks', [
-            'type' => 'menu', 'title' => 'Shopping', 'priority' => 'medium',
+            'type' => 'todo', 'title' => 'Shopping', 'priority' => 'medium',
             'items' => "Milk\r\n\r\nBread\n  Eggs  ",
         ])->assertRedirect('/tasks');
 
         $task = Task::firstOrFail();
-        $this->assertTrue($task->isMenu());
+        $this->assertTrue($task->isTodo());
         $this->assertSame(['Milk', 'Bread', 'Eggs'], $task->items->pluck('title')->all());
 
         $this->get('/tasks')->assertSee('0 / 3 items done');
@@ -43,7 +44,7 @@ class TaskTypesTest extends TestCase
     public function test_have_to_do_keeps_its_verb_but_other_types_do_not(): void
     {
         $this->post('/tasks', [
-            'type' => 'have_to_do', 'title' => 'Read news', 'priority' => 'low',
+            'type' => 'todo', 'title' => 'Read news', 'priority' => 'low',
             'verb' => 'I open Claude on my phone',
         ]);
         $this->post('/tasks', [
@@ -51,7 +52,7 @@ class TaskTypesTest extends TestCase
             'verb' => 'should be ignored', 'description' => 'Read this later',
         ]);
 
-        $this->assertSame('I open Claude on my phone', Task::where('type', 'have_to_do')->value('verb'));
+        $this->assertSame('I open Claude on my phone', Task::where('type', 'todo')->value('verb'));
         $this->assertNull(Task::where('type', 'blank_sheet')->value('verb'));
         $this->get('/tasks')->assertSee('When: I open Claude on my phone');
     }
@@ -67,7 +68,7 @@ class TaskTypesTest extends TestCase
     {
         $task = $this->user->tasks()->create(['type' => 'blank_sheet', 'title' => 'Note', 'priority' => 'low']);
 
-        $this->put("/tasks/{$task->id}", ['type' => 'menu', 'title' => 'Note 2', 'priority' => 'low']);
+        $this->put("/tasks/{$task->id}", ['type' => 'todo', 'title' => 'Note 2', 'priority' => 'low']);
 
         $this->assertSame('blank_sheet', $task->fresh()->type);
         $this->assertSame('Note 2', $task->fresh()->title);
@@ -75,16 +76,17 @@ class TaskTypesTest extends TestCase
 
     public function test_list_can_be_filtered_by_type(): void
     {
-        $this->user->tasks()->create(['type' => 'menu', 'title' => 'Groceries', 'priority' => 'low']);
+        $this->user->tasks()->create(['type' => 'todo', 'title' => 'Groceries', 'priority' => 'low']);
         $this->user->tasks()->create(['type' => 'blank_sheet', 'title' => 'Book idea', 'priority' => 'low']);
 
-        $this->get('/tasks?type=menu')->assertSee('Groceries')->assertDontSee('Book idea');
+        $this->get('/tasks?type=todo')->assertSee('Groceries')->assertDontSee('Book idea');
+        $this->get('/tasks?type=blank_sheet')->assertSee('Book idea')->assertDontSee('Groceries');
         $this->get('/tasks?type=nonsense')->assertSee('Groceries')->assertSee('Book idea');
     }
 
     public function test_menu_items_can_be_added_toggled_and_removed(): void
     {
-        $task = $this->user->tasks()->create(['type' => 'menu', 'title' => 'Trip', 'priority' => 'low']);
+        $task = $this->user->tasks()->create(['type' => 'todo', 'title' => 'Trip', 'priority' => 'low']);
 
         $this->post("/tasks/{$task->id}/items", ['title' => 'Passport'])->assertRedirect("/tasks/{$task->id}");
         $item = $task->items()->firstOrFail();
@@ -100,7 +102,7 @@ class TaskTypesTest extends TestCase
 
     public function test_whole_menu_can_be_marked_done_with_items_left(): void
     {
-        $task = $this->user->tasks()->create(['type' => 'menu', 'title' => 'Trip', 'priority' => 'low']);
+        $task = $this->user->tasks()->create(['type' => 'todo', 'title' => 'Trip', 'priority' => 'low']);
         $task->items()->create(['title' => 'Passport']);
 
         $this->patch("/tasks/{$task->id}/toggle");
@@ -119,9 +121,9 @@ class TaskTypesTest extends TestCase
     public function test_items_of_other_users_are_protected(): void
     {
         $other = User::factory()->create();
-        $theirTask = $other->tasks()->create(['type' => 'menu', 'title' => 'Theirs', 'priority' => 'low']);
+        $theirTask = $other->tasks()->create(['type' => 'todo', 'title' => 'Theirs', 'priority' => 'low']);
         $theirItem = $theirTask->items()->create(['title' => 'Secret']);
-        $myTask = $this->user->tasks()->create(['type' => 'menu', 'title' => 'Mine', 'priority' => 'low']);
+        $myTask = $this->user->tasks()->create(['type' => 'todo', 'title' => 'Mine', 'priority' => 'low']);
 
         $this->post("/tasks/{$theirTask->id}/items", ['title' => 'X'])->assertNotFound();
         $this->patch("/tasks/{$theirTask->id}/items/{$theirItem->id}/toggle")->assertNotFound();

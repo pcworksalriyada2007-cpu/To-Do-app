@@ -27,7 +27,7 @@ class DoneModesTest extends TestCase
 
     public function test_each_type_gets_its_default_done_mode(): void
     {
-        foreach (['menu' => 'on_click', 'have_to_do' => 'on_click', 'blank_sheet' => 'on_see'] as $type => $mode) {
+        foreach (['todo' => 'on_click', 'todo' => 'on_click', 'blank_sheet' => 'on_see'] as $type => $mode) {
             $this->post('/tasks', ['type' => $type, 'title' => $type, 'priority' => 'low']);
             $this->assertSame($mode, Task::where('type', $type)->value('done_mode'), $type);
         }
@@ -35,10 +35,10 @@ class DoneModesTest extends TestCase
 
     public function test_user_can_choose_the_done_mode(): void
     {
-        $this->post('/tasks', ['type' => 'have_to_do', 'title' => 'Call mom', 'priority' => 'low', 'done_mode' => 'after_remind']);
+        $this->post('/tasks', ['type' => 'todo', 'title' => 'Call mom', 'priority' => 'low', 'done_mode' => 'after_remind']);
         $this->assertSame('after_remind', Task::first()->done_mode);
 
-        $this->post('/tasks', ['type' => 'have_to_do', 'title' => 'Bad', 'priority' => 'low', 'done_mode' => 'magic'])
+        $this->post('/tasks', ['type' => 'todo', 'title' => 'Bad', 'priority' => 'low', 'done_mode' => 'magic'])
             ->assertSessionHasErrors('done_mode');
     }
 

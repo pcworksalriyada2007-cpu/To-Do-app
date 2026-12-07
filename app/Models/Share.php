@@ -62,7 +62,7 @@ class Share extends Model
 
         $lines = ["Hi {$this->contact->name}, {$owner} asked you to remind them: \"{$task->title}\"."];
 
-        if ($task->isHaveToDo() && $task->verb && ! $task->verbIsThisApp()) {
+        if ($task->isTodo() && $task->verb && ! $task->verbIsThisApp()) {
             $lines[] = "When: {$task->verb}.";
         }
         if ($task->due_date) {

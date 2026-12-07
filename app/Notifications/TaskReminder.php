@@ -43,11 +43,11 @@ class TaskReminder extends Notification implements ShouldQueue
 
         if ($this->reason) {
             $parts[] = $this->reason;
-        } elseif ($task->isHaveToDo() && $task->verb) {
+        } elseif ($task->isTodo() && $task->verb) {
             $parts[] = 'When: '.$task->verb;
         }
 
-        if ($task->isMenu()) {
+        if ($task->items()->exists()) {
             $left = $task->items()->where('is_done', false)->pluck('title');
             $parts[] = $left->isEmpty() ? 'All items are done.' : 'Left: '.$left->take(5)->join(', ').($left->count() > 5 ? ' …' : '');
         }
@@ -86,11 +86,11 @@ class TaskReminder extends Notification implements ShouldQueue
 
         if ($this->reason) {
             $mail->line($this->reason);
-        } elseif ($task->isHaveToDo() && $task->verb) {
+        } elseif ($task->isTodo() && $task->verb) {
             $mail->line('When: '.$task->verb);
         }
 
-        if ($task->isMenu()) {
+        if ($task->items()->exists()) {
             $left = $task->items()->where('is_done', false)->pluck('title');
             $mail->line($left->isEmpty()
                 ? 'All items are done.'

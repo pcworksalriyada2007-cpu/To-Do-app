@@ -14,13 +14,16 @@ USER → CREATE TASK → REMINDING → MARK DONE
 
 | Type            | What it is      | Special part                                              |
 |-----------------|-----------------|-----------------------------------------------------------|
-| **MENU**        | A list          | Has items. Each item can be marked done alone.            |
-| **HAVE TO DO**  | A must-do task  | Has a "verb" trigger, e.g. "when I open Claude on my phone". |
+| **TO DO LIST**  | Something to do | Items are optional. A "verb" trigger is optional, e.g. "when I open Claude on my phone". |
 | **BLANK SHEET** | A free note     | To read later.                                            |
 
-**MENU rules**
+(TO DO LIST took the place of the old MENU and HAVE TO DO types. Old tasks of both types became TO DO LIST.)
+
+**TO DO LIST rules**
 - Each item can be marked done by itself.
-- The whole menu can be marked done by a click, even if some items are not done.
+- When **all** items are ticked, the list becomes done by itself.
+- The whole list can be marked done by a click, even if some items are not done.
+- Unticking an item opens the list again.
 
 ## 3. Task Settings
 
@@ -32,8 +35,7 @@ Each task has **one** delete rule.
 
 | Type        | Rule options                                              |
 |-------------|-----------------------------------------------------------|
-| HAVE TO DO  | After done · Timer                                        |
-| MENU        | After N reminders · Timer                                 |
+| TO DO LIST  | After done · After N reminders · Timer                    |
 | BLANK SHEET | Once read · After N readings                              |
 
 - **Timer** can be **after a period** (e.g. 7 days after creation) or **on a date**.
@@ -76,7 +78,7 @@ The person does not need an account. The message goes by their sharing way.
 **Verb reminders (triggers)**
 - Each different verb of a user (e.g. "I open Claude") becomes a **trigger** with a **secret link**. Tasks with the same verb share it.
 - A phone automation opens the link: iPhone **Shortcuts** (Automation → App → Is Opened → Get Contents of URL) or Android **MacroDroid** (Application Launched → HTTP Request).
-- The app then reminds every open HAVE TO DO task of that trigger.
+- The app then reminds every open TO DO LIST task of that trigger.
 - The link works at most once every **10 minutes** (cooldown).
 - The **Triggers** page lists the links, with "Test now" and "New link" (if a link leaks).
 - **"I open this app"** needs no link: the task shows at the top of the list when you open To Do.
@@ -96,8 +98,7 @@ The user chooses one way for each task:
 
 | Type        | Delete           | Mark done       |
 |-------------|------------------|-----------------|
-| HAVE TO DO  | After done       | When I click    |
-| MENU        | After 5 reminders| When I click    |
+| TO DO LIST  | After done       | When I click    |
 | BLANK SHEET | Once read        | When I see it   |
 
 ---
@@ -108,7 +109,7 @@ The user chooses one way for each task:
 |------|-----------------------------------------------------------------------|--------|
 | 0    | Laravel project, SQLite, basic tasks (create, edit, delete, done)     | Done   |
 | 1    | Users: register, login, logout. Each user sees only their own tasks.  | Done   |
-| 2    | Task types (MENU / HAVE TO DO / BLANK SHEET) + menu items             | Done   |
+| 2    | Task types (TO DO LIST / BLANK SHEET) + list items                    | Done   |
 | 3    | Mark done ways (after remind / when I click / when I see it)          | Done   |
 | 4    | Reminders table: Once / Every / In … and in …                         | Done   |
 | 5    | Send reminders by email (Scheduler + Queue)                           | Done   |

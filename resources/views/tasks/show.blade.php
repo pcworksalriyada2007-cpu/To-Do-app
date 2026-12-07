@@ -21,7 +21,7 @@
             @endif
         </div>
 
-        @if ($task->isHaveToDo() && $task->verb)
+        @if ($task->isTodo() && $task->verb)
             <p><strong>Remind me when:</strong> {{ $task->verb }}</p>
         @endif
 
@@ -29,7 +29,7 @@
             <div class="note">{{ $task->description }}</div>
         @endif
 
-        @if ($task->isMenu())
+        @if ($task->isTodo())
             <div style="margin-top:12px">
                 <strong>Items</strong>
                 <span class="meta">({{ $task->items->where('is_done', true)->count() }} / {{ $task->items->count() }} done)</span>
@@ -85,7 +85,7 @@
             @csrf
             @method('PATCH')
             <button type="submit" class="btn {{ $task->is_done ? 'btn-light' : '' }}">
-                {{ $task->is_done ? 'Mark as not done' : ($task->isMenu() ? 'Mark whole menu done' : 'Mark done') }}
+                {{ $task->is_done ? 'Mark as not done' : ($task->items->isNotEmpty() ? 'Mark whole list done' : 'Mark done') }}
             </button>
         </form>
     </div>

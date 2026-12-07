@@ -47,10 +47,10 @@
                 <div class="task-body">
                     <div class="task-title"><a href="{{ route('tasks.show', $task) }}">{{ $task->title }}</a></div>
 
-                    @if ($task->isHaveToDo() && $task->verb)
+                    @if ($task->isTodo() && $task->verb)
                         <div class="meta">When: {{ $task->verb }}</div>
                     @endif
-                    @if ($task->isMenu())
+                    @if ($task->items_count > 0)
                         <div class="meta">{{ $task->done_items_count }} / {{ $task->items_count }} items done</div>
                     @endif
                     @if ($task->description)

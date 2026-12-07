@@ -36,10 +36,10 @@
             <span class="badge t-{{ $task->type }}">{{ $task->typeName() }}</span>
             @if ($task->due_date) &nbsp;Due {{ $task->due_date->format('D M j, Y') }} @endif
         </div>
-        @if ($task->isHaveToDo() && $task->verb && ! $task->verbIsThisApp())
+        @if ($task->isTodo() && $task->verb && ! $task->verbIsThisApp())
             <p><strong>When:</strong> {{ $task->verb }}</p>
         @endif
-        @if ($task->isMenu() && $task->items->isNotEmpty())
+        @if ($task->items->isNotEmpty())
             <ul class="items">
                 @foreach ($task->items as $item)
                     <li class="{{ $item->is_done ? 'done' : '' }}"><span>{{ $item->is_done ? '✓' : '○' }} {{ $item->title }}</span></li>

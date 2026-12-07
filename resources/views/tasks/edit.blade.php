@@ -18,8 +18,8 @@
                 <a href="{{ route('tasks.show', $task) }}" class="btn btn-light">Cancel</a>
             </div>
         </form>
-        @if ($task->isMenu())
-            <p class="hint">To add or remove menu items, go back to the task page.</p>
+        @if ($task->isTodo())
+            <p class="hint">To add, tick or remove items, go back to the task page.</p>
         @endif
     </div>
 @endsection

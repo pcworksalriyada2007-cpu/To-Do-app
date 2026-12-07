@@ -46,24 +46,31 @@ class DeleteRulesTest extends TestCase
 
     public function test_each_type_gets_its_default_delete_rule(): void
     {
-        $this->post('/tasks', ['type' => 'have_to_do', 'title' => 'A', 'priority' => 'low']);
-        $this->post('/tasks', ['type' => 'menu', 'title' => 'B', 'priority' => 'low']);
+        $this->post('/tasks', ['type' => 'todo', 'title' => 'A', 'priority' => 'low']);
         $this->post('/tasks', ['type' => 'blank_sheet', 'title' => 'C', 'priority' => 'low']);
 
         $this->assertSame(['after_done', null], [Task::firstWhere('title', 'A')->delete_rule, Task::firstWhere('title', 'A')->delete_count]);
-        $this->assertSame(['after_reminders', 5], [Task::firstWhere('title', 'B')->delete_rule, Task::firstWhere('title', 'B')->delete_count]);
         $this->assertSame('once_read', Task::firstWhere('title', 'C')->delete_rule);
     }
 
     public function test_rule_must_fit_the_type(): void
     {
         // "once read" is for blank sheets only
-        $this->post('/tasks', ['type' => 'have_to_do', 'title' => 'A', 'priority' => 'low', 'delete_rule' => 'once_read'])
+        $this->post('/tasks', ['type' => 'todo', 'title' => 'A', 'priority' => 'low', 'delete_rule' => 'once_read'])
             ->assertSessionHasErrors('delete_rule');
-        // "after done" is for have-to-do only
-        $this->post('/tasks', ['type' => 'menu', 'title' => 'B', 'priority' => 'low', 'delete_rule' => 'after_done'])
+        // "after done" and "after N reminders" are for to do lists only
+        $this->post('/tasks', ['type' => 'blank_sheet', 'title' => 'B', 'priority' => 'low', 'delete_rule' => 'after_done'])
+            ->assertSessionHasErrors('delete_rule');
+        $this->post('/tasks', ['type' => 'blank_sheet', 'title' => 'B', 'priority' => 'low', 'delete_rule' => 'after_reminders', 'delete_count' => 2])
             ->assertSessionHasErrors('delete_rule');
         $this->assertDatabaseCount('tasks', 0);
+
+        // A to do list can use all of its rules (it took the rules of Menu and Have to do).
+        foreach (['after_done', 'never'] as $rule) {
+            $this->post('/tasks', ['type' => 'todo', 'title' => $rule, 'priority' => 'low', 'delete_rule' => $rule])->assertSessionHasNoErrors();
+        }
+        $this->post('/tasks', ['type' => 'todo', 'title' => 'n', 'priority' => 'low', 'delete_rule' => 'after_reminders', 'delete_count' => 3])->assertSessionHasNoErrors();
+        $this->assertDatabaseCount('tasks', 3);
     }
 
     public function test_n_is_required_for_counting_rules(): void
@@ -75,7 +82,7 @@ class DeleteRulesTest extends TestCase
     public function test_timer_on_a_date(): void
     {
         $this->post('/tasks', [
-            'type' => 'have_to_do', 'title' => 'A', 'priority' => 'low',
+            'type' => 'todo', 'title' => 'A', 'priority' => 'low',
             'delete_rule' => 'timer', 'delete_timer' => 'date', 'delete_on' => '2026-12-10T08:00',
         ]);
 
@@ -85,7 +92,7 @@ class DeleteRulesTest extends TestCase
     public function test_timer_after_a_period_counts_from_creation(): void
     {
         $this->post('/tasks', [
-            'type' => 'menu', 'title' => 'A', 'priority' => 'low',
+            'type' => 'todo', 'title' => 'A', 'priority' => 'low',
             'delete_rule' => 'timer', 'delete_timer' => 'period', 'delete_after_value' => 3, 'delete_after_unit' => 'day',
         ]);
         $task = Task::first();
@@ -103,7 +110,7 @@ class DeleteRulesTest extends TestCase
     public function test_timer_date_must_be_in_the_future(): void
     {
         $this->post('/tasks', [
-            'type' => 'have_to_do', 'title' => 'A', 'priority' => 'low',
+            'type' => 'todo', 'title' => 'A', 'priority' => 'low',
             'delete_rule' => 'timer', 'delete_timer' => 'date', 'delete_on' => '2026-12-01T08:00',
         ])->assertSessionHasErrors('delete_on');
     }
@@ -146,7 +153,7 @@ class DeleteRulesTest extends TestCase
 
     public function test_menu_after_n_reminders(): void
     {
-        $task = $this->makeTask(['type' => 'menu', 'delete_rule' => 'after_reminders', 'delete_count' => 2]);
+        $task = $this->makeTask(['type' => 'todo', 'delete_rule' => 'after_reminders', 'delete_count' => 2]);
         $task->reminders()->create(['kind' => 'every', 'every_value' => 1, 'every_unit' => 'hour',
             'remind_at' => now(), 'next_at' => now()]);
 
@@ -256,7 +263,7 @@ class DeleteRulesTest extends TestCase
 
     public function test_delete_for_good(): void
     {
-        $task = $this->makeTask(['type' => 'menu']);
+        $task = $this->makeTask(['type' => 'todo']);
         $task->items()->create(['title' => 'Milk']);
         $this->delete("/tasks/{$task->id}");
 

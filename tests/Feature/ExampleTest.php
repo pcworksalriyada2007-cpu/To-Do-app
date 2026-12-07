@@ -27,7 +27,7 @@ class ExampleTest extends TestCase
 
         $this->get('/tasks')->assertOk()->assertSee('No tasks here yet');
 
-        $this->post('/tasks', ['type' => 'have_to_do', 'title' => 'Buy milk', 'priority' => 'high', 'due_date' => '2026-12-31'])
+        $this->post('/tasks', ['type' => 'todo', 'title' => 'Buy milk', 'priority' => 'high', 'due_date' => '2026-12-31'])
             ->assertRedirect('/tasks');
         $task = Task::firstOrFail();
         $this->get('/tasks')->assertSee('Buy milk');

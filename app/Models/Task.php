@@ -13,14 +13,12 @@ class Task extends Model
     use SoftDeletes;
 
     // ----- Types -----
-    public const MENU = 'menu';
-    public const HAVE_TO_DO = 'have_to_do';
-    public const BLANK_SHEET = 'blank_sheet';
+    public const TODO = 'todo';               // something to do: items and "remind me when…" are optional
+    public const BLANK_SHEET = 'blank_sheet'; // a note to read later
 
     /** Task types and the names shown to the user. */
     public const TYPES = [
-        self::MENU => 'Menu',
-        self::HAVE_TO_DO => 'Have to do',
+        self::TODO => 'To do list',
         self::BLANK_SHEET => 'Blank sheet',
     ];
 
@@ -38,8 +36,7 @@ class Task extends Model
 
     /** Default mark-done way for each type. */
     public const DEFAULT_DONE_MODE = [
-        self::MENU => self::DONE_ON_CLICK,
-        self::HAVE_TO_DO => self::DONE_ON_CLICK,
+        self::TODO => self::DONE_ON_CLICK,
         self::BLANK_SHEET => self::DONE_ON_SEE,
     ];
 
@@ -63,15 +60,13 @@ class Task extends Model
 
     /** Which delete rules each type can use ("never" is always allowed). */
     public const DELETE_RULES_BY_TYPE = [
-        self::HAVE_TO_DO => [self::DELETE_AFTER_DONE, self::DELETE_TIMER, self::DELETE_NEVER],
-        self::MENU => [self::DELETE_AFTER_REMINDERS, self::DELETE_TIMER, self::DELETE_NEVER],
+        self::TODO => [self::DELETE_AFTER_DONE, self::DELETE_AFTER_REMINDERS, self::DELETE_TIMER, self::DELETE_NEVER],
         self::BLANK_SHEET => [self::DELETE_ONCE_READ, self::DELETE_AFTER_READINGS, self::DELETE_NEVER],
     ];
 
     /** Default delete rule for each type: [rule, count]. */
     public const DEFAULT_DELETE = [
-        self::HAVE_TO_DO => [self::DELETE_AFTER_DONE, null],
-        self::MENU => [self::DELETE_AFTER_REMINDERS, 5],
+        self::TODO => [self::DELETE_AFTER_DONE, null],
         self::BLANK_SHEET => [self::DELETE_ONCE_READ, null],
     ];
 
@@ -95,7 +90,7 @@ class Task extends Model
     ];
 
     protected $attributes = [
-        'type' => self::HAVE_TO_DO,
+        'type' => self::TODO,
         'done_mode' => self::DONE_ON_CLICK,
         'delete_rule' => self::DELETE_NEVER,
     ];
@@ -139,10 +134,10 @@ class Task extends Model
         return $this->belongsTo(Trigger::class);
     }
 
-    /** Link the task to the trigger of its verb (HAVE TO DO only). */
+    /** Link the task to the trigger of its verb (TO DO LIST only). */
     public function syncTrigger(): void
     {
-        $trigger = $this->isHaveToDo() ? Trigger::forVerb($this->user, $this->verb) : null;
+        $trigger = $this->isTodo() ? Trigger::forVerb($this->user, $this->verb) : null;
         if ($this->trigger_id !== $trigger?->id) {
             $this->trigger_id = $trigger?->id;
             $this->saveQuietly();
@@ -151,7 +146,7 @@ class Task extends Model
 
     public function verbIsThisApp(): bool
     {
-        return $this->isHaveToDo() && Trigger::isThisApp($this->verb);
+        return $this->isTodo() && Trigger::isThisApp($this->verb);
     }
 
     public function shares(): HasMany
@@ -179,14 +174,32 @@ class Task extends Model
         return self::DONE_MODES[$this->done_mode] ?? $this->done_mode;
     }
 
-    public function isMenu(): bool
+    public function isTodo(): bool
     {
-        return $this->type === self::MENU;
+        return $this->type === self::TODO;
     }
 
-    public function isHaveToDo(): bool
+    /**
+     * Keep a list's "done" in step with its items, after an item changed:
+     *  - the last open item is ticked (or the last open one removed) -> the list is done;
+     *  - an item is unticked -> the list is not done any more.
+     * Anything else changes nothing, so a list marked done by hand with items left stays done.
+     */
+    public function syncDoneWithItems(bool $itemOpened): void
     {
-        return $this->type === self::HAVE_TO_DO;
+        if ($itemOpened) {
+            if ($this->is_done) {
+                $this->update(['is_done' => false]);
+            }
+
+            return;
+        }
+
+        $hasItems = $this->items()->exists();
+        $allDone = $this->items()->where('is_done', false)->doesntExist();
+        if ($hasItems && $allDone && ! $this->is_done) {
+            $this->update(['is_done' => true]);
+        }
     }
 
     public function isBlankSheet(): bool

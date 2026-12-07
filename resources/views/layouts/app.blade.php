@@ -48,8 +48,7 @@
         .filters { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
         .filters a { padding: 6px 12px; border-radius: 16px; background: #e5e7eb; color: #222; font-size: .85rem; }
         .filters a.active { background: #2563eb; color: #fff; }
-        .t-menu { background: #ede9fe; color: #5b21b6; }
-        .t-have_to_do { background: #dbeafe; color: #1e40af; }
+        .t-todo { background: #dbeafe; color: #1e40af; }
         .t-blank_sheet { background: #f3f4f6; color: #374151; }
         .types { display: flex; gap: 8px; }
         .types label { flex: 1; margin: 0; font-weight: normal; border: 2px solid #e5e7eb; border-radius: 8px; padding: 10px; cursor: pointer; }

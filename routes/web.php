@@ -58,7 +58,7 @@ Route::middleware('auth')->group(function () {
     Route::patch('tasks/{task}/toggle', [TaskController::class, 'toggle'])->name('tasks.toggle');
     Route::resource('tasks', TaskController::class);
 
-    // MENU items ({item} must belong to {task})
+    // Items of a to do list ({item} must belong to {task})
     Route::scopeBindings()->group(function () {
         Route::post('tasks/{task}/items', [TaskItemController::class, 'store'])->name('tasks.items.store');
         Route::patch('tasks/{task}/items/{item}/toggle', [TaskItemController::class, 'toggle'])->name('tasks.items.toggle');

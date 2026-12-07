@@ -129,7 +129,7 @@ class SendRemindersTest extends TestCase
     public function test_email_content(): void
     {
         $task = $this->user->tasks()->create([
-            'type' => 'menu', 'title' => 'Shopping', 'priority' => 'low', 'done_mode' => 'after_remind',
+            'type' => 'todo', 'title' => 'Shopping', 'priority' => 'low', 'done_mode' => 'after_remind',
         ]);
         $task->items()->create(['title' => 'Milk']);
         $task->items()->create(['title' => 'Bread', 'is_done' => true]);

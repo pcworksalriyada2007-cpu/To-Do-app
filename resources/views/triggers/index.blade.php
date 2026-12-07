@@ -9,7 +9,7 @@
     </header>
 
     <p class="meta">
-        A trigger is the "Remind me when&hellip;" of a <b>Have to do</b> task, like "I open Claude".
+        A trigger is the "Remind me when&hellip;" of a <b>To do list</b> task, like "I open Claude".
         Each one has a secret link. When your phone opens the link, you get a reminder for every open task with that trigger.
         The link works at most once every {{ \App\Models\Trigger::COOLDOWN_MINUTES }} minutes.
     </p>
@@ -54,7 +54,7 @@
                 </div>
             </div>
         @empty
-            <p>No triggers yet. Create a <b>Have to do</b> task and fill in "Remind me when&hellip;", for example "I open Claude".</p>
+            <p>No triggers yet. Create a <b>To do list</b> task and fill in "Remind me when&hellip;", for example "I open Claude".</p>
         @endforelse
     </div>
 

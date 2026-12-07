@@ -14,12 +14,8 @@
     <label>Type</label>
     <div class="types">
         <label>
-            <input type="radio" name="type" value="menu" @checked($currentType === 'menu')>Menu
-            <small>A list of items</small>
-        </label>
-        <label>
-            <input type="radio" name="type" value="have_to_do" @checked($currentType === 'have_to_do')>Have to do
-            <small>Do it when something happens</small>
+            <input type="radio" name="type" value="todo" @checked($currentType === 'todo')>To do list
+            <small>Something to do. Items and "remind me when" are optional.</small>
         </label>
         <label>
             <input type="radio" name="type" value="blank_sheet" @checked($currentType === 'blank_sheet')>Blank sheet
@@ -33,8 +29,8 @@
 <label for="title">Title</label>
 <input type="text" id="title" name="title" value="{{ old('title', $task->title) }}" required maxlength="255">
 
-<div data-for="have_to_do">
-    <label for="verb">Remind me when&hellip;</label>
+<div data-for="todo">
+    <label for="verb">Remind me when&hellip; <span class="meta">(optional)</span></label>
     <input type="text" id="verb" name="verb" value="{{ old('verb', $task->verb) }}" maxlength="255"
            placeholder="e.g. I open Claude" list="verb-suggestions">
     <datalist id="verb-suggestions">
@@ -50,8 +46,8 @@
 </div>
 
 @if (! $task->exists)
-    <div data-for="menu">
-        <label for="items">Items (one per line)</label>
+    <div data-for="todo">
+        <label for="items">Items, one per line <span class="meta">(optional: the list is done when all are ticked)</span></label>
         <textarea id="items" name="items" rows="5" placeholder="Milk&#10;Bread&#10;Eggs">{{ old('items') }}</textarea>
     </div>
 @endif
@@ -139,7 +135,7 @@
 
         function currentType() {
             const checked = document.querySelector('input[name="type"]:checked');
-            return fixedType || (checked ? checked.value : 'have_to_do');
+            return fixedType || (checked ? checked.value : 'todo');
         }
 
         function update() {

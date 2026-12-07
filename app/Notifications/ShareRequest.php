@@ -34,7 +34,7 @@ class ShareRequest extends Notification implements ShouldQueue
             ->line("{$owner} uses the To Do app and asked you to remind them about:")
             ->line('**'.$task->title.'**');
 
-        if ($task->isHaveToDo() && $task->verb && ! $task->verbIsThisApp()) {
+        if ($task->isTodo() && $task->verb && ! $task->verbIsThisApp()) {
             $mail->line('When: '.$task->verb);
         }
         if ($task->due_date) {

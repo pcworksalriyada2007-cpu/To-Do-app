@@ -26,7 +26,7 @@ class SharingTest extends TestCase
         $this->user = User::factory()->create(['name' => 'Ammar']);
         $this->actingAs($this->user);
         $this->task = $this->user->tasks()->create([
-            'type' => 'have_to_do', 'title' => 'Call the bank', 'priority' => 'low', 'verb' => 'I open Claude',
+            'type' => 'todo', 'title' => 'Call the bank', 'priority' => 'low', 'verb' => 'I open Claude',
         ]);
     }
 

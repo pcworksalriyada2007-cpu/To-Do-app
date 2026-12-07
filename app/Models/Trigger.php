@@ -83,7 +83,7 @@ class Trigger extends Model
     }
 
     /**
-     * Send reminders for all open HAVE TO DO tasks of this trigger.
+     * Send reminders for all open TO DO LIST tasks of this trigger.
      * Returns how many were sent, or null when ignored because of the cooldown.
      */
     public function fire(bool $ignoreCooldown = false): ?int
@@ -98,7 +98,7 @@ class Trigger extends Model
         $this->save();
 
         $sent = 0;
-        $tasks = $this->tasks()->where('type', Task::HAVE_TO_DO)->where('is_done', false)->with('user')->get();
+        $tasks = $this->tasks()->where('type', Task::TODO)->where('is_done', false)->with('user')->get();
         foreach ($tasks as $task) {
             $task->increment('reminded_count');
             $task->user->notify(new TaskReminder($task, 'Because: '.$this->name));

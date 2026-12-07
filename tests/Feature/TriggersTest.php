@@ -34,7 +34,7 @@ class TriggersTest extends TestCase
 
     private function createHaveToDo(string $title, string $verb, array $extra = []): Task
     {
-        $this->post('/tasks', $extra + ['type' => 'have_to_do', 'title' => $title, 'priority' => 'low', 'verb' => $verb]);
+        $this->post('/tasks', $extra + ['type' => 'todo', 'title' => $title, 'priority' => 'low', 'verb' => $verb]);
 
         return Task::where('title', $title)->firstOrFail();
     }
@@ -85,7 +85,7 @@ class TriggersTest extends TestCase
         $mine = $this->createHaveToDo('Mine', 'I open Claude');
 
         $other = User::factory()->create();
-        $theirs = $other->tasks()->create(['type' => 'have_to_do', 'title' => 'Theirs', 'priority' => 'low', 'verb' => 'I open Claude']);
+        $theirs = $other->tasks()->create(['type' => 'todo', 'title' => 'Theirs', 'priority' => 'low', 'verb' => 'I open Claude']);
         $theirs->syncTrigger();
 
         $this->assertNotSame($mine->trigger_id, $theirs->fresh()->trigger_id);
@@ -218,7 +218,7 @@ class TriggersTest extends TestCase
     public function test_other_users_triggers_are_protected(): void
     {
         $other = User::factory()->create();
-        $theirTask = $other->tasks()->create(['type' => 'have_to_do', 'title' => 'Theirs', 'priority' => 'low', 'verb' => 'I open Secret']);
+        $theirTask = $other->tasks()->create(['type' => 'todo', 'title' => 'Theirs', 'priority' => 'low', 'verb' => 'I open Secret']);
         $theirTask->syncTrigger();
         $trigger = $theirTask->fresh()->trigger;
 
