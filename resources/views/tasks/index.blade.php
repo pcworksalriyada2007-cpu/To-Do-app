@@ -6,10 +6,24 @@
     <header>
         <h1>{{ config('app.name') }}</h1>
         <div class="actions">
+            <a href="{{ route('triggers.index') }}" class="btn btn-light">Triggers</a>
             <a href="{{ route('tasks.trash') }}" class="btn btn-light">Trash</a>
             <a href="{{ route('tasks.create', $type ? ['type' => $type] : []) }}" class="btn">+ New task</a>
         </div>
     </header>
+
+    @if ($openAppTasks->isNotEmpty())
+        <div class="card open-app">
+            <strong>&#128276; You opened the app &mdash; remember:</strong>
+            <ul>
+                @foreach ($openAppTasks as $t)
+                    <li><a href="{{ route('tasks.show', $t) }}">{{ $t->title }}</a>
+                        @if ($t->is_done) <span class="meta">(marked done: after remind)</span> @endif
+                    </li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
 
     <nav class="filters">
         <a href="{{ route('tasks.index') }}" class="{{ $type ? '' : 'active' }}">All</a>

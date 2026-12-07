@@ -3,8 +3,10 @@
 <div class="card" style="margin-bottom:16px">
     <strong>Reminders</strong>
 
-    @if ($task->isHaveToDo() && $task->verb)
-        <div class="meta">Also: "Remind me when {{ $task->verb }}" (comes in a later step).</div>
+    @if ($task->verbIsThisApp())
+        <div class="meta">Also: when you open this app, this task shows at the top of your list.</div>
+    @elseif ($task->isHaveToDo() && $task->trigger)
+        <div class="meta">Also: when {{ $task->trigger->name }} &mdash; set up the phone link in <a href="{{ route('triggers.index') }}">Triggers</a>.</div>
     @endif
 
     <ul class="items">
@@ -100,7 +102,7 @@
         </form>
     </details>
 
-    <div class="hint">Reminders are saved now. Sending them (by email) comes in the next step.</div>
+    <div class="hint">Reminders are sent by email when their time comes.</div>
 </div>
 
 <script>

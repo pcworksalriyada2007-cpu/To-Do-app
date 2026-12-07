@@ -29,7 +29,21 @@ class TaskController extends Controller
             ->latest()
             ->get();
 
-        return view('tasks.index', compact('tasks', 'type'));
+        // "Remind me when I open this app": show these tasks at the top.
+        $openAppTasks = $request->user()->tasks()
+            ->where('type', Task::HAVE_TO_DO)
+            ->where('is_done', false)
+            ->whereNotNull('verb')
+            ->get()
+            ->filter(fn (Task $t) => $t->verbIsThisApp())
+            ->values();
+
+        foreach ($openAppTasks as $t) {
+            $t->increment('reminded_count');
+            $t->markReminded(); // "After remind" tasks become done now
+        }
+
+        return view('tasks.index', compact('tasks', 'type', 'openAppTasks'));
     }
 
     public function create(Request $request)
@@ -52,6 +66,7 @@ class TaskController extends Controller
         $data = $this->validated($request, creating: true);
 
         $task = $request->user()->tasks()->create($data);
+        $task->syncTrigger();
 
         if ($task->isMenu()) {
             $lines = preg_split('/\r\n|\r|\n/', (string) $request->input('items'));
@@ -95,6 +110,7 @@ class TaskController extends Controller
     {
         $this->ensureOwner($request, $task);
         $task->update($this->validated($request, creating: false, task: $task));
+        $task->syncTrigger();
 
         return redirect()->route('tasks.show', $task)->with('status', 'Task updated.');
     }

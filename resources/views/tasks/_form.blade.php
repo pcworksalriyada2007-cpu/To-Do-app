@@ -36,8 +36,17 @@
 <div data-for="have_to_do">
     <label for="verb">Remind me when&hellip;</label>
     <input type="text" id="verb" name="verb" value="{{ old('verb', $task->verb) }}" maxlength="255"
-           placeholder="e.g. I open Claude on my phone">
-    <div class="hint">The reminder itself comes in a later step. For now this is saved with the task.</div>
+           placeholder="e.g. I open Claude" list="verb-suggestions">
+    <datalist id="verb-suggestions">
+        <option value="I open this app">
+        @foreach (auth()->user()->triggers()->orderBy('name')->pluck('name') as $name)
+            <option value="{{ $name }}">
+        @endforeach
+    </datalist>
+    <div class="hint">
+        <b>I open this app</b>: the task shows at the top when you open To Do.
+        Anything else (e.g. <b>I open Claude</b>) gets a link for your phone: see <a href="{{ route('triggers.index') }}">Triggers</a>.
+    </div>
 </div>
 
 @if (! $task->exists)
@@ -72,7 +81,7 @@
     @endforeach
 </div>
 <div class="hint">
-    <b>After remind</b>: done when the reminder is sent (reminders come in a later step).
+    <b>After remind</b>: done when a reminder is sent.
     <b>When I click</b>: you press "Mark done".
     <b>When I see it</b>: done when you open the task.
 </div>

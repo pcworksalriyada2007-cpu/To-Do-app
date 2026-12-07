@@ -14,7 +14,7 @@ class TaskReminder extends Notification implements ShouldQueue
 {
     use Queueable;
 
-    public function __construct(public Task $task)
+    public function __construct(public Task $task, public ?string $reason = null)
     {
     }
 
@@ -33,7 +33,9 @@ class TaskReminder extends Notification implements ShouldQueue
             ->greeting('Hi '.$notifiable->name.',')
             ->line('This is your reminder for: **'.$task->title.'** ('.$task->typeName().')');
 
-        if ($task->isHaveToDo() && $task->verb) {
+        if ($this->reason) {
+            $mail->line($this->reason);
+        } elseif ($task->isHaveToDo() && $task->verb) {
             $mail->line('When: '.$task->verb);
         }
 

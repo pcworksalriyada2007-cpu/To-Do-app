@@ -134,6 +134,26 @@ class Task extends Model
         return $this->hasMany(TaskItem::class)->orderBy('position')->orderBy('id');
     }
 
+    public function trigger(): BelongsTo
+    {
+        return $this->belongsTo(Trigger::class);
+    }
+
+    /** Link the task to the trigger of its verb (HAVE TO DO only). */
+    public function syncTrigger(): void
+    {
+        $trigger = $this->isHaveToDo() ? Trigger::forVerb($this->user, $this->verb) : null;
+        if ($this->trigger_id !== $trigger?->id) {
+            $this->trigger_id = $trigger?->id;
+            $this->saveQuietly();
+        }
+    }
+
+    public function verbIsThisApp(): bool
+    {
+        return $this->isHaveToDo() && Trigger::isThisApp($this->verb);
+    }
+
     public function reminders(): HasMany
     {
         return $this->hasMany(Reminder::class)->orderByRaw('next_at IS NULL, next_at');

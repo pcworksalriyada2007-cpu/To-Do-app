@@ -65,8 +65,14 @@ The person does not need an account. The message goes by their sharing way.
 - **Every …** with no start time begins one period from now. If the app was off, missed times are skipped (no flood of reminders).
 - Times use the app timezone (`APP_TIMEZONE` in `.env`, default `Asia/Muscat`).
 
-Note: "when I open an app on my phone" cannot be seen by a website.
-Plan: a phone automation (iPhone Shortcuts "App is opened", Android MacroDroid/Tasker) calls our app's link, and our app sends the reminder. Later, a real phone app can do it directly.
+**Verb reminders (triggers)**
+- Each different verb of a user (e.g. "I open Claude") becomes a **trigger** with a **secret link**. Tasks with the same verb share it.
+- A phone automation opens the link: iPhone **Shortcuts** (Automation → App → Is Opened → Get Contents of URL) or Android **MacroDroid** (Application Launched → HTTP Request).
+- The app then reminds every open HAVE TO DO task of that trigger.
+- The link works at most once every **10 minutes** (cooldown).
+- The **Triggers** page lists the links, with "Test now" and "New link" (if a link leaks).
+- **"I open this app"** needs no link: the task shows at the top of the list when you open To Do.
+- The phone must reach the app: a real server, or the same Wi-Fi with `php artisan serve --host=0.0.0.0` and `APP_URL` set to the computer's IP.
 
 ### 3.4 Mark Done
 
@@ -99,7 +105,7 @@ The user chooses one way for each task:
 | 4    | Reminders table: Once / Every / In … and in …                         | Done   |
 | 5    | Send reminders by email (Scheduler + Queue)                           | Done   |
 | 6    | Delete rules + Trash                                                  | Done   |
-| 7    | Verb reminders: "when I open the app" + phone-automation link         |        |
+| 7    | Verb reminders: "when I open the app" + phone-automation link         | Done   |
 | 8    | Web Push + install as phone app (PWA)                                 |        |
 | 9    | Sharing: contacts, email, WhatsApp link                               |        |
 | 10   | Priority: way order + person order, move on if not done in time       |        |

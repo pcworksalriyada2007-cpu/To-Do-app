@@ -71,6 +71,9 @@
         details summary { list-style: none; cursor: pointer; }
         details summary::-webkit-details-marker { display: none; }
         input[type=datetime-local] { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 6px; font: inherit; }
+        .open-app { background: #fffbeb; border: 1px solid #fde68a; margin-bottom: 14px; }
+        .open-app ul { margin: 6px 0 0; padding-left: 20px; }
+        code { background: #f3f4f6; padding: 1px 4px; border-radius: 4px; font-size: .85em; }
         .radios label { display: inline-flex; align-items: center; gap: 4px; font-weight: normal; margin: 4px 14px 0 0; }
     </style>
 </head>

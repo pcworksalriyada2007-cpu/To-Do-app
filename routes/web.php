@@ -1,12 +1,17 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\HookController;
 use App\Http\Controllers\ReminderController;
 use App\Http\Controllers\TaskController;
 use App\Http\Controllers\TaskItemController;
+use App\Http\Controllers\TriggerController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/tasks');
+
+// Link for phone automations (no login: the secret token is the key)
+Route::get('hook/{token}', HookController::class)->name('hook')->middleware('throttle:30,1');
 
 // Pages for people who are not logged in
 Route::middleware('guest')->group(function () {
@@ -19,6 +24,12 @@ Route::middleware('guest')->group(function () {
 // Pages for logged-in users
 Route::middleware('auth')->group(function () {
     Route::post('logout', [AuthController::class, 'logout'])->name('logout');
+
+    // Triggers (verbs) and their links
+    Route::get('triggers', [TriggerController::class, 'index'])->name('triggers.index');
+    Route::post('triggers/{trigger}/test', [TriggerController::class, 'test'])->name('triggers.test');
+    Route::post('triggers/{trigger}/regenerate', [TriggerController::class, 'regenerate'])->name('triggers.regenerate');
+    Route::delete('triggers/{trigger}', [TriggerController::class, 'destroy'])->name('triggers.destroy');
 
     // Trash
     Route::get('trash', [TaskController::class, 'trash'])->name('tasks.trash');
