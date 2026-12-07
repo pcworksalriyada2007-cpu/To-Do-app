@@ -25,9 +25,9 @@ class ExampleTest extends TestCase
     {
         $this->actingAs(User::factory()->create());
 
-        $this->get('/tasks')->assertOk()->assertSee('No tasks yet');
+        $this->get('/tasks')->assertOk()->assertSee('No tasks here yet');
 
-        $this->post('/tasks', ['title' => 'Buy milk', 'priority' => 'high', 'due_date' => '2026-12-31'])
+        $this->post('/tasks', ['type' => 'have_to_do', 'title' => 'Buy milk', 'priority' => 'high', 'due_date' => '2026-12-31'])
             ->assertRedirect('/tasks');
         $task = Task::firstOrFail();
         $this->get('/tasks')->assertSee('Buy milk');

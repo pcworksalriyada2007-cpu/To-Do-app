@@ -10,25 +10,52 @@ class TaskController extends Controller
 {
     public function index(Request $request)
     {
+        $type = $request->query('type');
+        if (! array_key_exists($type ?? '', Task::TYPES)) {
+            $type = null;
+        }
+
         $tasks = $request->user()->tasks()
+            ->when($type, fn ($q) => $q->where('type', $type))
+            ->withCount([
+                'items',
+                'items as done_items_count' => fn ($q) => $q->where('is_done', true),
+            ])
             ->orderBy('is_done')
             ->orderByRaw('due_date IS NULL, due_date')
             ->latest()
             ->get();
 
-        return view('tasks.index', compact('tasks'));
+        return view('tasks.index', compact('tasks', 'type'));
     }
 
-    public function create()
+    public function create(Request $request)
     {
-        return view('tasks.create', ['task' => new Task(['priority' => 'medium'])]);
+        $type = array_key_exists($request->query('type', ''), Task::TYPES)
+            ? $request->query('type')
+            : Task::HAVE_TO_DO;
+
+        return view('tasks.create', ['task' => new Task(['type' => $type, 'priority' => 'medium'])]);
     }
 
     public function store(Request $request)
     {
-        $request->user()->tasks()->create($this->validated($request));
+        $data = $this->validated($request, creating: true);
 
-        return redirect()->route('tasks.index')->with('status', 'Task created.');
+        $task = $request->user()->tasks()->create($data);
+
+        if ($task->isMenu()) {
+            $lines = preg_split('/\r\n|\r|\n/', (string) $request->input('items'));
+            $position = 0;
+            foreach ($lines as $line) {
+                $line = trim($line);
+                if ($line !== '') {
+                    $task->items()->create(['title' => mb_substr($line, 0, 255), 'position' => $position++]);
+                }
+            }
+        }
+
+        return redirect()->route('tasks.index')->with('status', $task->typeName().' created.');
     }
 
     public function show(Request $request, Task $task)
@@ -41,6 +68,7 @@ class TaskController extends Controller
     public function edit(Request $request, Task $task)
     {
         $this->ensureOwner($request, $task);
+        $task->load('items');
 
         return view('tasks.edit', compact('task'));
     }
@@ -48,7 +76,7 @@ class TaskController extends Controller
     public function update(Request $request, Task $task)
     {
         $this->ensureOwner($request, $task);
-        $task->update($this->validated($request));
+        $task->update($this->validated($request, creating: false, task: $task));
 
         return redirect()->route('tasks.index')->with('status', 'Task updated.');
     }
@@ -58,7 +86,7 @@ class TaskController extends Controller
         $this->ensureOwner($request, $task);
         $task->update(['is_done' => ! $task->is_done]);
 
-        return redirect()->route('tasks.index');
+        return back(fallback: route('tasks.index'));
     }
 
     public function destroy(Request $request, Task $task)
@@ -69,20 +97,29 @@ class TaskController extends Controller
         return redirect()->route('tasks.index')->with('status', 'Task deleted.');
     }
 
-    /** Stop users from seeing or changing other users' tasks. */
-    private function ensureOwner(Request $request, Task $task): void
+    private function validated(Request $request, bool $creating, ?Task $task = null): array
     {
-        abort_unless($task->user_id === $request->user()->id, 404);
-    }
-
-    private function validated(Request $request): array
-    {
-        $data = $request->validate([
+        $rules = [
             'title' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
+            'verb' => ['nullable', 'string', 'max:255'],
             'due_date' => ['nullable', 'date'],
             'priority' => ['required', Rule::in(Task::PRIORITIES)],
-        ]);
+        ];
+
+        // The type is chosen once, when the task is created.
+        if ($creating) {
+            $rules['type'] = ['required', Rule::in(array_keys(Task::TYPES))];
+            $rules['items'] = ['nullable', 'string'];
+        }
+
+        $data = $request->validate($rules);
+        unset($data['items']);
+
+        $type = $creating ? $data['type'] : $task->type;
+        if ($type !== Task::HAVE_TO_DO) {
+            $data['verb'] = null; // only HAVE TO DO has a verb
+        }
 
         $data['is_done'] = $request->boolean('is_done');
 

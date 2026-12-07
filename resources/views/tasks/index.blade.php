@@ -5,8 +5,15 @@
 @section('content')
     <header>
         <h1>{{ config('app.name') }}</h1>
-        <a href="{{ route('tasks.create') }}" class="btn">+ New task</a>
+        <a href="{{ route('tasks.create', $type ? ['type' => $type] : []) }}" class="btn">+ New task</a>
     </header>
+
+    <nav class="filters">
+        <a href="{{ route('tasks.index') }}" class="{{ $type ? '' : 'active' }}">All</a>
+        @foreach (\App\Models\Task::TYPES as $key => $name)
+            <a href="{{ route('tasks.index', ['type' => $key]) }}" class="{{ $type === $key ? 'active' : '' }}">{{ $name }}</a>
+        @endforeach
+    </nav>
 
     <div class="card">
         @forelse ($tasks as $task)
@@ -20,10 +27,19 @@
 
                 <div class="task-body">
                     <div class="task-title">{{ $task->title }}</div>
-                    @if ($task->description)
-                        <div class="meta">{{ $task->description }}</div>
+
+                    @if ($task->isHaveToDo() && $task->verb)
+                        <div class="meta">When: {{ $task->verb }}</div>
                     @endif
+                    @if ($task->isMenu())
+                        <div class="meta">{{ $task->done_items_count }} / {{ $task->items_count }} items done</div>
+                    @endif
+                    @if ($task->description)
+                        <div class="meta">{{ \Illuminate\Support\Str::limit($task->description, 120) }}</div>
+                    @endif
+
                     <div class="meta">
+                        <span class="badge t-{{ $task->type }}">{{ $task->typeName() }}</span>
                         <span class="badge p-{{ $task->priority }}">{{ ucfirst($task->priority) }}</span>
                         @if ($task->due_date)
                             &nbsp;Due {{ $task->due_date->format('M j, Y') }}
@@ -32,7 +48,7 @@
                 </div>
 
                 <div class="actions">
-                    <a href="{{ route('tasks.edit', $task) }}" class="btn btn-light btn-sm">Edit</a>
+                    <a href="{{ route('tasks.edit', $task) }}" class="btn btn-light btn-sm">{{ $task->isMenu() ? 'Open' : 'Edit' }}</a>
                     <form method="POST" action="{{ route('tasks.destroy', $task) }}"
                           onsubmit="return confirm('Delete this task?')">
                         @csrf
@@ -42,7 +58,7 @@
                 </div>
             </div>
         @empty
-            <p>No tasks yet. <a href="{{ route('tasks.create') }}">Create your first one</a>.</p>
+            <p>No tasks here yet. <a href="{{ route('tasks.create', $type ? ['type' => $type] : []) }}">Create one</a>.</p>
         @endforelse
     </div>
 @endsection

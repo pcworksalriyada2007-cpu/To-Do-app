@@ -87,7 +87,7 @@ The user chooses one way for each task:
 |------|-----------------------------------------------------------------------|--------|
 | 0    | Laravel project, SQLite, basic tasks (create, edit, delete, done)     | Done   |
 | 1    | Users: register, login, logout. Each user sees only their own tasks.  | Done   |
-| 2    | Task types (MENU / HAVE TO DO / BLANK SHEET) + menu items             |        |
+| 2    | Task types (MENU / HAVE TO DO / BLANK SHEET) + menu items             | Done   |
 | 3    | Mark done ways (after remind / when I click / when I see it)          |        |
 | 4    | Reminders table: Once / Every / In … and in …                         |        |
 | 5    | Send reminders by email (Scheduler + Queue)                           |        |

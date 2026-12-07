@@ -8,11 +8,47 @@
     </div>
 @endif
 
+@php($currentType = old('type', $task->type))
+
+@if (! $task->exists)
+    <label>Type</label>
+    <div class="types">
+        <label>
+            <input type="radio" name="type" value="menu" @checked($currentType === 'menu')>Menu
+            <small>A list of items</small>
+        </label>
+        <label>
+            <input type="radio" name="type" value="have_to_do" @checked($currentType === 'have_to_do')>Have to do
+            <small>Do it when something happens</small>
+        </label>
+        <label>
+            <input type="radio" name="type" value="blank_sheet" @checked($currentType === 'blank_sheet')>Blank sheet
+            <small>A note to read later</small>
+        </label>
+    </div>
+@else
+    <p class="meta">Type: <span class="badge t-{{ $task->type }}">{{ $task->typeName() }}</span></p>
+@endif
+
 <label for="title">Title</label>
 <input type="text" id="title" name="title" value="{{ old('title', $task->title) }}" required maxlength="255">
 
-<label for="description">Description</label>
-<textarea id="description" name="description" rows="4">{{ old('description', $task->description) }}</textarea>
+<div data-for="have_to_do">
+    <label for="verb">Remind me when&hellip;</label>
+    <input type="text" id="verb" name="verb" value="{{ old('verb', $task->verb) }}" maxlength="255"
+           placeholder="e.g. I open Claude on my phone">
+    <div class="hint">The reminder itself comes in a later step. For now this is saved with the task.</div>
+</div>
+
+@if (! $task->exists)
+    <div data-for="menu">
+        <label for="items">Items (one per line)</label>
+        <textarea id="items" name="items" rows="5" placeholder="Milk&#10;Bread&#10;Eggs">{{ old('items') }}</textarea>
+    </div>
+@endif
+
+<label for="description" data-label-for="description">{{ $currentType === 'blank_sheet' ? 'Note' : 'Description' }}</label>
+<textarea id="description" name="description" rows="{{ $currentType === 'blank_sheet' ? 8 : 4 }}">{{ old('description', $task->description) }}</textarea>
 
 <label for="due_date">Due date</label>
 <input type="date" id="due_date" name="due_date" value="{{ old('due_date', $task->due_date?->format('Y-m-d')) }}">
@@ -30,3 +66,24 @@
     <input type="checkbox" id="is_done" name="is_done" value="1" @checked(old('is_done', $task->is_done))>
     <label for="is_done">Done</label>
 </div>
+
+<script>
+    // Show only the fields that belong to the chosen type.
+    (function () {
+        const fixedType = @json($task->exists ? $task->type : null);
+        const radios = document.querySelectorAll('input[name="type"]');
+        const label = document.querySelector('[data-label-for="description"]');
+
+        function update() {
+            const checked = document.querySelector('input[name="type"]:checked');
+            const type = fixedType || (checked ? checked.value : 'have_to_do');
+            document.querySelectorAll('[data-for]').forEach(el => {
+                el.hidden = el.dataset.for !== type;
+            });
+            label.textContent = type === 'blank_sheet' ? 'Note' : 'Description';
+        }
+
+        radios.forEach(r => r.addEventListener('change', update));
+        update();
+    })();
+</script>

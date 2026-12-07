@@ -38,6 +38,26 @@
         .userbar { display: flex; justify-content: flex-end; align-items: center; gap: 10px; font-size: .85rem; color: #555; margin-bottom: 12px; }
         .userbar form { margin: 0; }
         .auth-box { max-width: 400px; margin: 60px auto 0; }
+        .filters { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+        .filters a { padding: 6px 12px; border-radius: 16px; background: #e5e7eb; color: #222; font-size: .85rem; }
+        .filters a.active { background: #2563eb; color: #fff; }
+        .t-menu { background: #ede9fe; color: #5b21b6; }
+        .t-have_to_do { background: #dbeafe; color: #1e40af; }
+        .t-blank_sheet { background: #f3f4f6; color: #374151; }
+        .types { display: flex; gap: 8px; }
+        .types label { flex: 1; margin: 0; font-weight: normal; border: 2px solid #e5e7eb; border-radius: 8px; padding: 10px; cursor: pointer; }
+        .types label:has(input:checked) { border-color: #2563eb; background: #eff6ff; }
+        .types input { margin-right: 6px; }
+        .types small { display: block; color: #666; margin-top: 4px; }
+        .hint { font-size: .8rem; color: #666; margin-top: 4px; }
+        .items { list-style: none; padding: 0; margin: 8px 0; }
+        .items li { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid #f0f0f0; }
+        .items li form { margin: 0; }
+        .items li.done span { text-decoration: line-through; color: #888; }
+        .items li span { flex: 1; }
+        .add-item { display: flex; gap: 8px; margin-top: 8px; }
+        .add-item input { flex: 1; }
+        [data-for][hidden] { display: none; }
     </style>
 </head>
 <body>
