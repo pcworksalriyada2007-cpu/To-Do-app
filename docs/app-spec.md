@@ -1,0 +1,100 @@
+# To Do: App Specification
+
+The agreed plan for the "To Do" app. Build it step by step (see "Build Steps" at the end).
+
+---
+
+## 1. Main Flow
+
+```
+USER → CREATE TASK → REMINDING → MARK DONE
+```
+
+## 2. Task Types
+
+| Type            | What it is      | Special part                                              |
+|-----------------|-----------------|-----------------------------------------------------------|
+| **MENU**        | A list          | Has items. Each item can be marked done alone.            |
+| **HAVE TO DO**  | A must-do task  | Has a "verb" trigger, e.g. "when I open Claude on my phone". |
+| **BLANK SHEET** | A free note     | To read later.                                            |
+
+**MENU rules**
+- Each item can be marked done by itself.
+- The whole menu can be marked done by a click, even if some items are not done.
+
+## 3. Task Settings
+
+Every task has 4 settings. Each type has **default values**. The user can change them when creating or editing the task.
+
+### 3.1 Deleting
+
+Each task has **one** delete rule.
+
+| Type        | Rule options                                              |
+|-------------|-----------------------------------------------------------|
+| HAVE TO DO  | After done · Timer                                        |
+| MENU        | After N reminders · Timer                                 |
+| BLANK SHEET | Once read · After N readings                              |
+
+- **Timer** can be **after a period** (e.g. 7 days after creation) or **on a date**.
+- **Read** = the user opens the task page.
+- Deleted tasks go to a **Trash** for 7 days, then they are removed for good.
+
+### 3.2 Sharing
+
+Send the task to another person **so that this person reminds me**.
+The person does not need an account. The message goes by their sharing way.
+
+- **Ways:** WhatsApp, SMS, Email.
+- **Priority** has 2 parts:
+  1. **Way order**, e.g. WhatsApp → Email → SMS.
+  2. **Person order**, e.g. person 99 → then person 88.
+- **When to move to the next:** if the task is **not done within a set time** (e.g. 30 minutes), send by the next way, then to the next person.
+
+### 3.3 Reminding
+
+| Kind      | Options                                                          |
+|-----------|------------------------------------------------------------------|
+| **Verb**  | "Remind me when …" (e.g. when I open an app on my phone)         |
+| **Timer** | **Once** (one time) · **Every** (repeat) · **In … and in …** (several times, e.g. in 1 day and in 1 hour) |
+
+Note: "when I open an app on my phone" cannot be seen by a website.
+Plan: a phone automation (iPhone Shortcuts "App is opened", Android MacroDroid/Tasker) calls our app's link, and our app sends the reminder. Later, a real phone app can do it directly.
+
+### 3.4 Mark Done
+
+The user chooses one way for each task:
+
+| Way              | Meaning                                     |
+|------------------|---------------------------------------------|
+| After remind     | Done automatically when the reminder is sent |
+| When I click     | Done when the user clicks "Done"            |
+| When I see it    | Done when the user opens the task           |
+
+### 3.5 Default Settings per Type
+
+| Type        | Delete           | Mark done       |
+|-------------|------------------|-----------------|
+| HAVE TO DO  | After done       | When I click    |
+| MENU        | After 5 reminders| When I click    |
+| BLANK SHEET | Once read        | When I see it   |
+
+---
+
+## 4. Build Steps
+
+| Step | What                                                                  | Status |
+|------|-----------------------------------------------------------------------|--------|
+| 0    | Laravel project, SQLite, basic tasks (create, edit, delete, done)     | Done   |
+| 1    | Users: register, login, logout. Each user sees only their own tasks.  | Done   |
+| 2    | Task types (MENU / HAVE TO DO / BLANK SHEET) + menu items             |        |
+| 3    | Mark done ways (after remind / when I click / when I see it)          |        |
+| 4    | Reminders table: Once / Every / In … and in …                         |        |
+| 5    | Send reminders by email (Scheduler + Queue)                           |        |
+| 6    | Delete rules + Trash                                                  |        |
+| 7    | Verb reminders: "when I open the app" + phone-automation link         |        |
+| 8    | Web Push + install as phone app (PWA)                                 |        |
+| 9    | Sharing: contacts, email, WhatsApp link                               |        |
+| 10   | Priority: way order + person order, move on if not done in time       |        |
+| 11   | SMS and automatic WhatsApp (paid provider, e.g. Twilio)               |        |
+| 12   | Put the app on a real server (MySQL, cron, queue worker)              |        |

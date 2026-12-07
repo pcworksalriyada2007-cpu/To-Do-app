@@ -31,14 +31,26 @@
         .actions { display: flex; gap: 6px; }
         .actions form { margin: 0; }
         label { display: block; font-weight: 600; margin: 12px 0 4px; }
-        input[type=text], input[type=date], textarea, select {
+        input[type=text], input[type=email], input[type=password], input[type=date], textarea, select {
             width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 6px; font: inherit; }
         .check label { display: inline; font-weight: normal; }
         .form-actions { margin-top: 18px; display: flex; gap: 8px; }
+        .userbar { display: flex; justify-content: flex-end; align-items: center; gap: 10px; font-size: .85rem; color: #555; margin-bottom: 12px; }
+        .userbar form { margin: 0; }
+        .auth-box { max-width: 400px; margin: 60px auto 0; }
     </style>
 </head>
 <body>
 <div class="container">
+    @auth
+        <div class="userbar">
+            <span>{{ auth()->user()->name }}</span>
+            <form method="POST" action="{{ route('logout') }}">
+                @csrf
+                <button type="submit" class="btn btn-light btn-sm">Log out</button>
+            </form>
+        </div>
+    @endauth
     @if (session('status'))
         <div class="status">{{ session('status') }}</div>
     @endif

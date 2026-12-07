@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Task;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -15,8 +16,15 @@ class ExampleTest extends TestCase
         $this->get('/')->assertRedirect('/tasks');
     }
 
+    public function test_guests_are_sent_to_login(): void
+    {
+        $this->get('/tasks')->assertRedirect('/login');
+    }
+
     public function test_tasks_can_be_listed_created_updated_and_deleted(): void
     {
+        $this->actingAs(User::factory()->create());
+
         $this->get('/tasks')->assertOk()->assertSee('No tasks yet');
 
         $this->post('/tasks', ['title' => 'Buy milk', 'priority' => 'high', 'due_date' => '2026-12-31'])
