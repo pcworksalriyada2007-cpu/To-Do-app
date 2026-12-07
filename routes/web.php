@@ -1,9 +1,11 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ContactController;
 use App\Http\Controllers\HookController;
 use App\Http\Controllers\NotificationSettingsController;
 use App\Http\Controllers\ReminderController;
+use App\Http\Controllers\ShareController;
 use App\Http\Controllers\TaskController;
 use App\Http\Controllers\TaskItemController;
 use App\Http\Controllers\TriggerController;
@@ -13,6 +15,9 @@ Route::redirect('/', '/tasks');
 
 // Link for phone automations (no login: the secret token is the key)
 Route::get('hook/{token}', HookController::class)->name('hook')->middleware('throttle:30,1');
+
+// Page a contact opens from a shared task (no login: the secret token is the key)
+Route::get('shared/{token}', [ShareController::class, 'show'])->name('shared.show')->middleware('throttle:60,1');
 
 // Pages for people who are not logged in
 Route::middleware('guest')->group(function () {
@@ -25,6 +30,9 @@ Route::middleware('guest')->group(function () {
 // Pages for logged-in users
 Route::middleware('auth')->group(function () {
     Route::post('logout', [AuthController::class, 'logout'])->name('logout');
+
+    // Contacts (people who can remind you)
+    Route::resource('contacts', ContactController::class)->except(['create', 'show']);
 
     // Notifications: push (per device) and email
     Route::get('notifications', [NotificationSettingsController::class, 'edit'])->name('notifications.edit');
@@ -53,6 +61,10 @@ Route::middleware('auth')->group(function () {
         Route::post('tasks/{task}/items', [TaskItemController::class, 'store'])->name('tasks.items.store');
         Route::patch('tasks/{task}/items/{item}/toggle', [TaskItemController::class, 'toggle'])->name('tasks.items.toggle');
         Route::delete('tasks/{task}/items/{item}', [TaskItemController::class, 'destroy'])->name('tasks.items.destroy');
+
+        // Sharing a task with a contact
+        Route::post('tasks/{task}/shares', [ShareController::class, 'store'])->name('tasks.shares.store')->middleware('throttle:20,1');
+        Route::delete('tasks/{task}/shares/{share}', [ShareController::class, 'destroy'])->name('tasks.shares.destroy');
 
         // Timer reminders
         Route::post('tasks/{task}/reminders', [ReminderController::class, 'store'])->name('tasks.reminders.store');

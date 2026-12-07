@@ -53,6 +53,10 @@ The person does not need an account. The message goes by their sharing way.
   1. **Way order**, e.g. WhatsApp → Email → SMS.
   2. **Person order**, e.g. person 99 → then person 88.
 - **When to move to the next:** if the task is **not done within a set time** (e.g. 30 minutes), send by the next way, then to the next person.
+- **Contacts** have a name, an email and/or a phone (an 8-digit number is taken as Oman, +968).
+- **Email** is sent by the app. **WhatsApp** (wa.me link) and **SMS** (sms: link) open with the message ready, and the user presses Send. Automatic sending comes in step 11.
+- The message has a **secret link** to a page (no login) that shows the task and **whether it is done**, so the person knows if they still need to remind. It does not show the description.
+- The link stops working when the user stops sharing, deletes the contact, or the task is in the trash.
 
 ### 3.3 Reminding
 
@@ -107,7 +111,7 @@ The user chooses one way for each task:
 | 6    | Delete rules + Trash                                                  | Done   |
 | 7    | Verb reminders: "when I open the app" + phone-automation link         | Done   |
 | 8    | Web Push + install as phone app (PWA)                                 | Done   |
-| 9    | Sharing: contacts, email, WhatsApp link                               |        |
+| 9    | Sharing: contacts, email, WhatsApp link                               | Done   |
 | 10   | Priority: way order + person order, move on if not done in time       |        |
 | 11   | SMS and automatic WhatsApp (paid provider, e.g. Twilio)               |        |
 | 12   | Put the app on a real server (MySQL, cron, queue worker)              |        |

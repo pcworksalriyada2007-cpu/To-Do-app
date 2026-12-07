@@ -94,7 +94,7 @@ class TaskController extends Controller
         $task->markSeen();
         $justMarkedDone = ! $wasDone && $task->is_done;
 
-        $task->load('items', 'reminders');
+        $task->load('items', 'reminders', 'shares.contact');
 
         return view('tasks.show', compact('task', 'justMarkedDone'));
     }

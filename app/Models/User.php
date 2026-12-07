@@ -60,4 +60,9 @@ class User extends Authenticatable
     {
         return $this->hasMany(Trigger::class);
     }
+
+    public function contacts(): HasMany
+    {
+        return $this->hasMany(Contact::class)->orderBy('name');
+    }
 }

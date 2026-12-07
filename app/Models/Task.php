@@ -154,6 +154,11 @@ class Task extends Model
         return $this->isHaveToDo() && Trigger::isThisApp($this->verb);
     }
 
+    public function shares(): HasMany
+    {
+        return $this->hasMany(Share::class)->latest('sent_at');
+    }
+
     public function reminders(): HasMany
     {
         return $this->hasMany(Reminder::class)->orderByRaw('next_at IS NULL, next_at');
