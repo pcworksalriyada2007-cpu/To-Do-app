@@ -13,7 +13,7 @@
             try { saved = localStorage.getItem('theme'); } catch (e) {}
             var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
             document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
-            document.querySelector('meta[name="theme-color"]').setAttribute('content', dark ? '#0E0E12' : '#F2F2F7');
+            document.querySelector('meta[name="theme-color"]').setAttribute('content', dark ? '#1C1D22' : '#F2F2F7');
         })();
     </script>
     <link rel="manifest" href="/manifest.webmanifest">
@@ -84,7 +84,7 @@
         var meta = document.querySelector('meta[name="theme-color"]');
         function apply(theme) {
             root.setAttribute('data-theme', theme);
-            meta.setAttribute('content', theme === 'dark' ? '#0E0E12' : '#F2F2F7');
+            meta.setAttribute('content', theme === 'dark' ? '#1C1D22' : '#F2F2F7');
         }
         document.querySelectorAll('[data-theme-toggle]').forEach(function (btn) {
             btn.addEventListener('click', function () {

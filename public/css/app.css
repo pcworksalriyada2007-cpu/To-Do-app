@@ -17,16 +17,16 @@
 }
 
 :root[data-theme="dark"] {
-    --bg: #0E0E12; --card: #18181F; --text: #F2F2F5; --sub: #A9A9B6; --line: #26262F;
-    --fill: #1F1F27; --seg: #34343F; --seg-shadow: none;
-    --accent: #C8F25A; --on-accent: #0E0E12; --accent-soft: #263011; --track: #26262F;
-    --chev: #4A4A57; --box: #5A5A68; --shadow: none;
-    --banner-border: #C8F25A; --banner-icon-bg: #23232C; --banner-icon: #C8F25A;
+    --bg: #1C1D22; --card: #272830; --text: #F4F4F6; --sub: #B7B7C2; --line: #34353E;
+    --fill: #31323B; --seg: #464753; --seg-shadow: none;
+    --accent: #C8F25A; --on-accent: #16170F; --accent-soft: #343F1C; --track: #3A3B45;
+    --chev: #62636F; --box: #6E6F7C; --shadow: 0 1px 3px rgba(0,0,0,.25);
+    --banner-border: #C8F25A; --banner-icon-bg: #34353F; --banner-icon: #C8F25A;
     --danger: #FF8A8A; --danger-soft: #3A1E22; --ok: #C8F25A; --ok-soft: #1E2B12;
-    --tab-bg: rgba(14,14,18,.96); --tab-line: #23232C; --input: #1F1F27; --input-line: #34343F;
-    --zap: #8FB8FF; --doc: #F5C76B; --icon-bg: #23232C;
+    --tab-bg: rgba(28,29,34,.96); --tab-line: #34353E; --input: #2F3038; --input-line: #474852;
+    --zap: #9DC1FF; --doc: #F5C76B; --icon-bg: #34353F;
     --p-low-bg: #1C2A3D; --p-low: #8FB8FF; --p-medium-bg: #33280F; --p-medium: #FFB547; --p-high-bg: #3A1E22; --p-high: #FF8A8A;
-    --tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230E0E12' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6L9 17l-5-5'/%3E%3C/svg%3E");
+    --tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2316170F' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6L9 17l-5-5'/%3E%3C/svg%3E");
     color-scheme: dark;
 }
 
@@ -260,6 +260,12 @@ details summary::-webkit-details-marker { display: none; }
 .filters { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
 .filters a { padding: 6px 12px; border-radius: 16px; background: var(--fill); color: var(--text); font-size: 14px; }
 .filters a.active { background: var(--accent); color: var(--on-accent); }
+
+/* Numbered steps (help texts). */
+.how { margin: 8px 0 0; padding-inline-start: 22px; line-height: 1.5; }
+.how li { padding: 4px 0; }
+.how li::marker { color: var(--accent); font-weight: 700; }
+[data-theme="light"] .how li::marker { color: #0066CC; }
 
 /* Log in / register. */
 .auth-box { max-width: 420px; margin: 40px auto 0; }

@@ -121,4 +121,23 @@ class DoneModesTest extends TestCase
 
         $this->assertTrue($task->fresh()->is_done);
     }
+    public function test_mark_as_not_done_works_for_when_i_see_it(): void
+    {
+        $task = $this->makeTask(['done_mode' => 'on_see']);
+        $this->get("/tasks/{$task->id}");
+        $this->assertTrue($task->fresh()->is_done);
+        $reads = $task->fresh()->read_count;
+
+        // Press "Mark as not done" on the task page: back on the same page, it stays open.
+        $this->from("/tasks/{$task->id}")->patch("/tasks/{$task->id}/toggle")
+            ->assertRedirect("/tasks/{$task->id}")
+            ->assertSessionHas('status');
+        $this->get("/tasks/{$task->id}")->assertOk()->assertSee('Not done yet');
+        $this->assertFalse($task->fresh()->is_done);
+        $this->assertSame($reads, $task->fresh()->read_count); // not counted as a new reading
+
+        // Opening it again later is a real visit: done again.
+        $this->get("/tasks/{$task->id}");
+        $this->assertTrue($task->fresh()->is_done);
+    }
 }

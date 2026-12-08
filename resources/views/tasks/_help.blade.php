@@ -57,11 +57,14 @@
                 <form method="POST" action="{{ route('tasks.help.store', $task) }}">
                     @csrf
                     <label>People, in order</label>
+                    <div class="hint" style="margin:0 0 8px">Person 1 is asked first. 2 and 3 are only asked if nobody answered before.</div>
                     @for ($i = 0; $i < 3; $i++)
                         <div class="inline" style="margin-bottom:6px">
                             <span style="min-width:24px">{{ $i + 1 }}.</span>
-                            <select name="people[{{ $i }}]">
-                                <option value="">{{ $i === 0 ? 'Choose…' : '— none —' }}</option>
+                            <select name="people[{{ $i }}]" data-no-repeat="people" aria-label="Person {{ $i + 1 }}">
+                                @if ($i > 0)
+                                    <option value="">— nobody —</option>
+                                @endif
                                 @foreach ($contacts as $c)
                                     <option value="{{ $c->id }}" @selected(old("people.$i", $i === 0 ? $contacts->first()->id : null) == $c->id)>{{ $c->name }}</option>
                                 @endforeach
@@ -74,8 +77,10 @@
                     @for ($i = 0; $i < 3; $i++)
                         <div class="inline" style="margin-bottom:6px">
                             <span style="min-width:24px">{{ $i + 1 }}.</span>
-                            <select name="ways[{{ $i }}]">
-                                <option value="">— none —</option>
+                            <select name="ways[{{ $i }}]" data-no-repeat="ways" aria-label="Way {{ $i + 1 }}">
+                                @if ($i > 0)
+                                    <option value="">— no more —</option>
+                                @endif
                                 @foreach (\App\Models\Share::CHANNELS as $key => $name)
                                     <option value="{{ $key }}" @selected(old("ways.$i", $defaultWays[$i]) === $key)>
                                         {{ $name }}{{ $key !== 'email' && ! $twilio->isConfigured($key) ? ' (not set up yet: skipped)' : '' }}
@@ -95,6 +100,26 @@
                         <button type="submit" class="btn">Start</button>
                     </div>
                 </form>
+                <script>
+                    // The same person (or way) can't be picked twice: grey it out in the other rows.
+                    (function () {
+                        ['people', 'ways'].forEach(function (group) {
+                            var selects = document.querySelectorAll('select[data-no-repeat="' + group + '"]');
+                            function refresh() {
+                                selects.forEach(function (sel) {
+                                    var takenElsewhere = Array.prototype.filter.call(selects, function (o) { return o !== sel && o.value; })
+                                        .map(function (o) { return o.value; });
+                                    Array.prototype.forEach.call(sel.options, function (opt) {
+                                        opt.disabled = opt.value !== '' && takenElsewhere.indexOf(opt.value) !== -1;
+                                    });
+                                    if (sel.selectedOptions[0] && sel.selectedOptions[0].disabled) sel.value = '';
+                                });
+                            }
+                            selects.forEach(function (sel) { sel.addEventListener('change', refresh); });
+                            refresh();
+                        });
+                    })();
+                </script>
             </details>
         @endif
     @endif

@@ -87,12 +87,18 @@ class TaskController extends Controller
     {
         $this->ensureOwner($request, $task);
 
-        // Opening the task page counts as one reading (for "once read" / "after N readings").
-        $task->increment('read_count');
+        // Coming back to the page right after pressing "Mark done / not done" is not a new visit.
+        // Without this, "When I see it" would mark the task done again at once, so the button would seem broken.
+        $justToggled = $request->session()->get('just_toggled') === $task->id;
 
-        // "When I see it": opening this page marks the task done.
         $wasDone = $task->is_done;
-        $task->markSeen();
+        if (! $justToggled) {
+            // Opening the task page counts as one reading (for "once read" / "after N readings").
+            $task->increment('read_count');
+
+            // "When I see it": opening this page marks the task done.
+            $task->markSeen();
+        }
         $justMarkedDone = ! $wasDone && $task->is_done;
 
         $task->load('items', 'reminders', 'shares.contact', 'helpChains.steps.contact', 'helpChains.steps.share');
@@ -121,7 +127,12 @@ class TaskController extends Controller
         $this->ensureOwner($request, $task);
         $task->update(['is_done' => ! $task->is_done]);
 
-        return back(fallback: route('tasks.index'));
+        $back = back(fallback: route('tasks.index'))->with('just_toggled', $task->id);
+        if (! $task->is_done && $task->done_mode === Task::DONE_ON_SEE) {
+            $back->with('status', 'Marked as not done. This task is "Mark done: When I see it", so it will be done again the next time you open it. To keep it open, change "Mark done" in Edit.');
+        }
+
+        return $back;
     }
 
     public function destroy(Request $request, Task $task)
