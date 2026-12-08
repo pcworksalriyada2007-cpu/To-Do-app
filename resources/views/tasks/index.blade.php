@@ -70,6 +70,10 @@
                     <span class="sr-only">{{ $task->done_items_count }} / {{ $task->items_count }} items done</span>
                     <span aria-hidden="true">{{ $task->done_items_count }}/{{ $task->items_count }}</span>
                 </span>
+                <a href="{{ route('tasks.edit', $task) }}" class="icon-btn small" aria-label="Edit {{ $task->title }}" title="Edit">
+                    <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+                </a>
+                <a href="{{ route('tasks.show', $task) }}" class="icon-btn small" aria-label="Open {{ $task->title }}" title="Open">{!! $chevron !!}</a>
             </div>
 
             <div class="item-grid">

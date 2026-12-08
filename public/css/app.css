@@ -75,6 +75,9 @@ svg { flex-shrink: 0; }
 }
 .icon-btn:hover { filter: brightness(.96); text-decoration: none; }
 .icon-btn.accent { background: var(--accent); color: var(--on-accent); }
+.icon-btn.small { width: 34px; height: 34px; border-radius: 17px; color: var(--sub); }
+.icon-btn.small .chev { color: var(--sub); }
+.list-head .title:hover { text-decoration: underline; }
 [data-theme="dark"] .theme-moon, [data-theme="light"] .theme-sun { display: none; }
 
 .container { max-width: 760px; margin: 0 auto; padding: 24px 16px 48px; }
