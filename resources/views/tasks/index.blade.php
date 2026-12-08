@@ -2,88 +2,139 @@
 
 @section('title', 'My Tasks')
 
+@php
+    $open = $tasks->where('is_done', false);
+    $done = $tasks->where('is_done', true);
+    $total = $tasks->count();
+    $pct = $total ? round($done->count() / $total * 100) : 0;
+    // To do lists with items get their own card (items can be ticked here). The rest go in one grouped list.
+    $listCards = $open->filter(fn ($t) => $t->items_count > 0);
+    $rows = $open->reject(fn ($t) => $t->items_count > 0);
+    $chevron = '<svg class="chev" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>';
+@endphp
+
 @section('content')
-    <header>
-        <h1>{{ config('app.name') }}</h1>
-        <div class="actions">
-            <a href="{{ route('notifications.edit') }}" class="btn btn-light" title="Notifications">&#128276;</a>
-            <a href="{{ route('contacts.index') }}" class="btn btn-light">Contacts</a>
-            <a href="{{ route('triggers.index') }}" class="btn btn-light">Triggers</a>
-            <a href="{{ route('tasks.trash') }}" class="btn btn-light">Trash</a>
-            <a href="{{ route('tasks.create', $type ? ['type' => $type] : []) }}" class="btn">+ New task</a>
+    <div class="home-head">
+        <div class="ring" style="--pct: {{ $pct }}%" role="img" aria-label="{{ $done->count() }} of {{ $total }} done">
+            <span>{{ $done->count() }}/{{ $total }}</span>
         </div>
-    </header>
-
-    @if ($openAppTasks->isNotEmpty())
-        <div class="card open-app">
-            <strong>&#128276; You opened the app &mdash; remember:</strong>
-            <ul>
-                @foreach ($openAppTasks as $t)
-                    <li><a href="{{ route('tasks.show', $t) }}">{{ $t->title }}</a>
-                        @if ($t->is_done) <span class="meta">(marked done: after remind)</span> @endif
-                    </li>
-                @endforeach
-            </ul>
+        <div class="grow">
+            <h1>Tasks</h1>
+            <div class="sub">{{ $open->count() }} open &middot; {{ $done->count() }} done</div>
         </div>
-    @endif
+        <a href="{{ route('tasks.create', $type ? ['type' => $type] : []) }}" class="icon-btn accent" aria-label="New task" title="New task">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        </a>
+    </div>
 
-    <nav class="filters">
+    @foreach ($openAppTasks as $t)
+        <div class="banner">
+            <div class="banner-icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></div>
+            <div class="grow">
+                <div class="sub">You opened the app, so remember:</div>
+                <a href="{{ route('tasks.show', $t) }}" class="banner-title">{{ $t->title }}</a>
+                @if ($t->is_done) <div class="sub">(marked done: after remind)</div> @endif
+            </div>
+            @unless ($t->is_done)
+                <form method="POST" action="{{ route('tasks.toggle', $t) }}">
+                    @csrf
+                    @method('PATCH')
+                    <button type="submit" class="btn btn-sm">Done</button>
+                </form>
+            @endunless
+        </div>
+    @endforeach
+
+    <nav class="segmented" aria-label="Filter by type">
         <a href="{{ route('tasks.index') }}" class="{{ $type ? '' : 'active' }}">All</a>
         @foreach (\App\Models\Task::TYPES as $key => $name)
             <a href="{{ route('tasks.index', ['type' => $key]) }}" class="{{ $type === $key ? 'active' : '' }}">{{ $name }}</a>
         @endforeach
     </nav>
 
-    <div class="card">
-        @forelse ($tasks as $task)
-            <div class="task {{ $task->is_done ? 'done' : '' }}">
-                <form method="POST" action="{{ route('tasks.toggle', $task) }}">
-                    @csrf
-                    @method('PATCH')
-                    <input type="checkbox" onchange="this.form.submit()" {{ $task->is_done ? 'checked' : '' }}
-                           title="Mark as {{ $task->is_done ? 'not done' : 'done' }}">
-                </form>
+    @if ($total === 0)
+        <div class="card empty">
+            No tasks here yet. <a href="{{ route('tasks.create', $type ? ['type' => $type] : []) }}">Create one</a>.
+        </div>
+    @endif
 
-                <div class="task-body">
-                    <div class="task-title"><a href="{{ route('tasks.show', $task) }}">{{ $task->title }}</a></div>
-
-                    @if ($task->isTodo() && $task->verb)
-                        <div class="meta">When: {{ $task->verb }}</div>
-                    @endif
-                    @if ($task->items_count > 0)
-                        <div class="meta">{{ $task->done_items_count }} / {{ $task->items_count }} items done</div>
-                    @endif
-                    @if ($task->description)
-                        <div class="meta">{{ \Illuminate\Support\Str::limit($task->description, 120) }}</div>
-                    @endif
-
-                    <div class="meta">
-                        <span class="badge t-{{ $task->type }}">{{ $task->typeName() }}</span>
-                        <span class="badge p-{{ $task->priority }}">{{ ucfirst($task->priority) }}</span>
-                        @if ($task->done_mode !== \App\Models\Task::DONE_ON_CLICK)
-                            <span class="badge t-blank_sheet">Done: {{ strtolower($task->doneModeName()) }}</span>
-                        @endif
-                        @if ($task->due_date)
-                            &nbsp;Due {{ $task->due_date->format('M j, Y') }}
-                        @endif
-                        @if ($task->next_reminder_at && ! $task->is_done)
-                            &nbsp;&#128276; {{ \Illuminate\Support\Carbon::parse($task->next_reminder_at)->diffForHumans() }}
-                        @endif
-                    </div>
-                </div>
-
-                <div class="actions">
-                    <a href="{{ route('tasks.edit', $task) }}" class="btn btn-light btn-sm">Edit</a>
-                    <form method="POST" action="{{ route('tasks.destroy', $task) }}"
-                          onsubmit="return confirm('Move this task to the trash?')">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
-                    </form>
-                </div>
+    @foreach ($listCards as $task)
+        @php($itemsPct = round($task->done_items_count / $task->items_count * 100))
+        <article class="card list-card">
+            <div class="list-head">
+                <a href="{{ route('tasks.show', $task) }}" class="title">{{ $task->title }}</a>
+                @if ($task->priority !== 'low')
+                    <span class="badge p-{{ $task->priority }}">{{ ucfirst($task->priority) }}</span>
+                @endif
+                <span class="count" title="{{ $task->done_items_count }} / {{ $task->items_count }} items done">
+                    <span class="sr-only">{{ $task->done_items_count }} / {{ $task->items_count }} items done</span>
+                    <span aria-hidden="true">{{ $task->done_items_count }}/{{ $task->items_count }}</span>
+                </span>
             </div>
-        @empty
-            <p>No tasks here yet. <a href="{{ route('tasks.create', $type ? ['type' => $type] : []) }}">Create one</a>.</p>
-        @endforelse
-    </div>
+
+            <div class="item-grid">
+                @foreach ($task->items->take(8) as $item)
+                    <form method="POST" action="{{ route('tasks.items.toggle', [$task, $item]) }}">
+                        @csrf
+                        @method('PATCH')
+                        <button type="submit" class="item-btn {{ $item->is_done ? 'done' : '' }}"
+                                aria-pressed="{{ $item->is_done ? 'true' : 'false' }}">
+                            <span class="box" aria-hidden="true"></span><span class="label">{{ $item->title }}</span>
+                        </button>
+                    </form>
+                @endforeach
+            </div>
+            @if ($task->items_count > 8)
+                <a href="{{ route('tasks.show', $task) }}" class="sub">+ {{ $task->items_count - 8 }} more</a>
+            @endif
+
+            <div class="progress"><span style="width: {{ $itemsPct }}%"></span></div>
+            @include('tasks._row_meta', ['task' => $task])
+        </article>
+    @endforeach
+
+    @if ($rows->isNotEmpty())
+        <div class="card group">
+            @foreach ($rows as $task)
+                <div class="row">
+                    @if ($task->isBlankSheet())
+                        <span class="type-icon" title="Blank sheet"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></span>
+                    @else
+                        <form method="POST" action="{{ route('tasks.toggle', $task) }}">
+                            @csrf
+                            @method('PATCH')
+                            <button type="submit" class="tick" aria-label="Mark {{ $task->title }} done"></button>
+                        </form>
+                    @endif
+                    <a href="{{ route('tasks.show', $task) }}" class="row-main">
+                        <div class="row-title"><span class="text">{{ $task->title }}</span><span class="dot p-{{ $task->priority }}" title="{{ ucfirst($task->priority) }} priority"></span></div>
+                        @include('tasks._row_meta', ['task' => $task])
+                    </a>
+                    {!! $chevron !!}
+                </div>
+            @endforeach
+        </div>
+    @endif
+
+    @if ($done->isNotEmpty())
+        <div class="section-label">Done &middot; {{ $done->count() }}</div>
+        <div class="card group">
+            @foreach ($done as $task)
+                <div class="row done">
+                    <form method="POST" action="{{ route('tasks.toggle', $task) }}">
+                        @csrf
+                        @method('PATCH')
+                        <button type="submit" class="tick on" aria-label="Mark {{ $task->title }} not done"></button>
+                    </form>
+                    <a href="{{ route('tasks.show', $task) }}" class="row-main">
+                        <div class="row-title"><span class="text">{{ $task->title }}</span></div>
+                        @if ($task->items_count > 0)
+                            <div class="sub">{{ $task->done_items_count }} / {{ $task->items_count }} items done</div>
+                        @endif
+                    </a>
+                    {!! $chevron !!}
+                </div>
+            @endforeach
+        </div>
+    @endif
 @endsection

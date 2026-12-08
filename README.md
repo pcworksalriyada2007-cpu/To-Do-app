@@ -126,6 +126,7 @@ git push
 | Migration           | `database/migrations/*_create_tasks_table.php`         |
 | Views               | `resources/views/tasks/` (index, create, edit, _form)  |
 | Layout              | `resources/views/layouts/app.blade.php`                |
+| Design (CSS)        | `public/css/app.css` (light and night colors at the top) |
 | Tests               | `tests/Feature/ExampleTest.php`                        |
 
 ## Notes

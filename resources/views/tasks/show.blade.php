@@ -3,9 +3,11 @@
 @section('title', $task->title)
 
 @section('content')
+    <a href="{{ route('tasks.index') }}" class="sub" style="display:inline-flex;align-items:center;gap:4px;margin-bottom:8px">
+        <svg class="chev" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="transform:scaleX(-1);color:var(--accent)"><path d="M9 18l6-6-6-6"/></svg>Back to list
+    </a>
     <header>
         <h1>{{ $task->title }}</h1>
-        <a href="{{ route('tasks.index') }}">&larr; Back to list</a>
     </header>
 
     @if ($justMarkedDone)
@@ -37,16 +39,17 @@
                 <ul class="items">
                     @forelse ($task->items as $item)
                         <li class="{{ $item->is_done ? 'done' : '' }}">
-                            <form method="POST" action="{{ route('tasks.items.toggle', [$task, $item]) }}">
+                            <form method="POST" action="{{ route('tasks.items.toggle', [$task, $item]) }}" style="flex:1">
                                 @csrf
                                 @method('PATCH')
-                                <input type="checkbox" onchange="this.form.submit()" @checked($item->is_done)>
+                                <button type="submit" class="item-btn {{ $item->is_done ? 'done' : '' }}" aria-pressed="{{ $item->is_done ? 'true' : 'false' }}">
+                                    <span class="box" aria-hidden="true"></span><span class="label">{{ $item->title }}</span>
+                                </button>
                             </form>
-                            <span>{{ $item->title }}</span>
                             <form method="POST" action="{{ route('tasks.items.destroy', [$task, $item]) }}">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" class="btn btn-light btn-sm" title="Remove item">&times;</button>
+                                <button type="submit" class="btn btn-light btn-sm" title="Remove item" aria-label="Remove {{ $item->title }}">&times;</button>
                             </form>
                         </li>
                     @empty

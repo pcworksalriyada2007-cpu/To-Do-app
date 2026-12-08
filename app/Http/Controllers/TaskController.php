@@ -19,6 +19,7 @@ class TaskController extends Controller
 
         $tasks = $request->user()->tasks()
             ->when($type, fn ($q) => $q->where('type', $type))
+            ->with('items')
             ->withCount([
                 'items',
                 'items as done_items_count' => fn ($q) => $q->where('is_done', true),

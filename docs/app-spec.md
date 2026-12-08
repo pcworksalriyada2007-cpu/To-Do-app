@@ -119,4 +119,8 @@ The user chooses one way for each task:
 | 9    | Sharing: contacts, email, WhatsApp link                               | Done   |
 | 10   | Priority: way order + person order, move on if not done in time       | Done   |
 | 11   | SMS and automatic WhatsApp (paid provider, e.g. Twilio)               | Code ready: add Twilio keys |
-| 12   | Put the app on a real server (MySQL, cron, queue worker)              |        |
+| 12   | Design "A + C": Apple-like light mode, dark modern night mode, light / night button | Done |
+| 13   | Arabic + English (button to switch, right-to-left for Arabic)        |        |
+| 14   | API for the phone app (Laravel Sanctum), same Models (monolith, MVC) |        |
+| 15   | Flutter phone app (Android / iPhone) using the API                    |        |
+| 16   | Put the app on a real server with Docker (MySQL, cron, queue worker)  |        |
